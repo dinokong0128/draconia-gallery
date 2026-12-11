@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Glimpse of the Future: The Last Patronus — Draconia Patch</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#111;color:#ddd;font:14px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100%;max-width:1100px;margin:0 auto}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:pan-y;user-select:none;cursor:zoom-in}
+#track{display:flex;height:100%;transition:transform .3s ease;will-change:transform}
+#track.drag{transition:none}
+.slide{flex:0 0 100%;height:100%;display:flex;align-items:center;justify-content:center}
+.slide img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none}
+.slide .ph{color:#777;font-size:13px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;cursor:pointer;z-index:2}
+.nav:hover{background:rgba(0,0,0,.7)}
+.nav:disabled{opacity:.25;cursor:default}
+#prev{left:8px}#next{right:8px}
+#bar{padding:8px 12px 10px;text-align:center;flex:none}
+#cap{min-height:1.4em;color:#aaa;font-size:13px}
+#count{margin-top:2px;font-size:12px;color:#888;letter-spacing:.05em}
+#dots{display:flex;justify-content:center;gap:5px;margin-top:6px;flex-wrap:wrap}
+.dot{width:7px;height:7px;border-radius:50%;background:#444;border:0;padding:0;cursor:pointer}
+.dot.on{background:#d9b95b}
+@media (max-width:480px){.nav{width:34px;height:34px;font-size:18px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="stage" aria-roledescription="carousel" aria-label="The Last Patronus illustrations">
+    <div id="track"></div>
+    <button class="nav" id="prev" aria-label="Previous">&#8249;</button>
+    <button class="nav" id="next" aria-label="Next">&#8250;</button>
+  </div>
+  <div id="bar">
+    <div id="cap"></div>
+    <div id="count"></div>
+    <div id="dots"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var caps=[
+    "Draconia in the ruined Hogwarts courtyard",
+    "Draconia in the ruined Hogwarts courtyard",
+    "Draconia, her wand glowing",
+    "Peacock feathers swirl around her",
+    "Peacock feathers swirl around her",
+    "A silver peacock feather, close-up",
+    "Golden peacock embroidery on green velvet",
+    "The Yule Ball: Harry and Draconia dancing",
+    "The Patronus coils around Draconia",
+    "The Patronus uncoils (overhead)",
+    "The ballroom waltz (overhead)",
+    "The peacock Patronus, wings folded, Dementors above",
+    "Wings spread",
+    "The peacock soars above Hogwarts",
+    "\u201COff you go, you beautiful big bird!\u201D"
+  ];
+  var N=caps.length, cur=0, urls=new Array(N), loading={};
+  var track=document.getElementById('track'), stage=document.getElementById('stage');
+  var cap=document.getElementById('cap'), count=document.getElementById('count'), dots=document.getElementById('dots');
+  var prev=document.getElementById('prev'), next=document.getElementById('next');
+  var slides=[];
+  function pad(n){return (n<10?'0':'')+n}
+  for(var i=0;i<N;i++){
+    var s=document.createElement('div');s.className='slide';
+    s.innerHTML='<span class="ph">Loading\u2026</span>';
+    track.appendChild(s);slides.push(s);
+    var d=document.createElement('button');d.className='dot';d.setAttribute('aria-label','Image '+(i+1));
+    (function(k){d.onclick=function(){go(k)}})(i);
+    dots.appendChild(d);
+  }
+  function load(i){
+    if(i<0||i>=N||urls[i]||loading[i])return;
+    loading[i]=1;
+    fetch('img/'+pad(i+1)+'.b64.txt').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+      var b=atob(t.trim()),a=new Uint8Array(b.length);
+      for(var j=0;j<b.length;j++)a[j]=b.charCodeAt(j);
+      urls[i]=URL.createObjectURL(new Blob([a],{type:'image/jpeg'}));
+      var im=new Image();im.alt=caps[i];im.src=urls[i];
+      slides[i].innerHTML='';slides[i].appendChild(im);
+    }).catch(function(){loading[i]=0;slides[i].innerHTML='<span class="ph">Could not load image</span>'});
+  }
+  function go(i){
+    cur=Math.max(0,Math.min(N-1,i));
+    track.style.transform='translateX('+(-cur*100)+'%)';
+    cap.textContent=caps[cur];
+    count.textContent=(cur+1)+' / '+N;
+    prev.disabled=cur===0;next.disabled=cur===N-1;
+    var ds=dots.children;for(var k=0;k<N;k++)ds[k].className='dot'+(k===cur?' on':'');
+    load(cur);load(cur+1);load(cur-1);load(cur+2);
+  }
+  prev.onclick=function(e){e.stopPropagation();go(cur-1)};
+  next.onclick=function(e){e.stopPropagation();go(cur+1)};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft')go(cur-1);else if(e.key==='ArrowRight')go(cur+1);
+    else if(e.key==='Home')go(0);else if(e.key==='End')go(N-1);
+  });
+  var sx=0,sy=0,dx=0,down=false,moved=false,t0=0;
+  stage.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.nav'))return;
+    down=true;moved=false;sx=e.clientX;sy=e.clientY;dx=0;t0=Date.now();
+    try{stage.setPointerCapture(e.pointerId)}catch(_){}
+  });
+  stage.addEventListener('pointermove',function(e){
+    if(!down)return;
+    dx=e.clientX-sx;
+    if(Math.abs(dx)>8){moved=true;track.classList.add('drag');
+      var w=stage.clientWidth;
+      track.style.transform='translateX('+(-cur*w+dx)+'px)';}
+  });
+  function end(e){
+    if(!down)return;down=false;track.classList.remove('drag');
+    var w=stage.clientWidth;
+    if(moved&&Math.abs(dx)>Math.min(60,w*0.15))go(cur+(dx<0?1:-1));
+    else{go(cur);
+      if(!moved&&e.type==='pointerup'&&urls[cur])window.open(urls[cur],'_blank');}
+  }
+  stage.addEventListener('pointerup',end);
+  stage.addEventListener('pointercancel',end);
+  go(0);
+})();
+</script>
+</body>
+</html>
