@@ -1,0 +1,33 @@
+---
+name: draconia-cinematic-anime
+description: Apply and evaluate the Cinematic Anime preset for Draconia Chronicles artwork, including default narrative scenes, wide ensembles, comedic comics, close-ups, and revisions.
+---
+
+# Cinematic Anime
+
+**Preset:** `cinematic-anime@1.0`.
+
+Default Draconia narrative illustration style; select automatically when no other approved preset is explicitly chosen, subject to existing scoped decisions.
+
+## Shared workflow
+
+If invoked directly, read and apply [draconia-illustration](../draconia-illustration/SKILL.md) (online fallback: [raw parent skill](https://raw.githubusercontent.com/dinokong0128/draconia-gallery/develop/skills/draconia-illustration/SKILL.md)) with this module selected; do not reroute to another style. If loaded by the parent skill, continue its shared workflow.
+
+Read [STYLE_GUIDELINES.md](../../STYLE_GUIDELINES.md) (online fallback: [raw guide](https://raw.githubusercontent.com/dinokong0128/draconia-gallery/develop/STYLE_GUIDELINES.md)). Locate the **Cinematic Anime — `cinematic-anime@1.0`** entry. Extract its exact master rendering instruction unchanged. Append scene-specific direction separately. Do not copy the master text into this skill or change it without author-approved versioning.
+
+Verify that the current authoritative Visual Guideline still matches this preset version. Preserve scoped approvals, sequence lock, asset authority, and all shared preflight and review checks.
+
+## Anchor and benchmark selection
+
+Use the approved standalone anime rendering anchor for medium and an approved matching dramatic or ensemble/comedy benchmark. Choose the nearest composition benchmark; evaluate against both dramatic and ensemble boundaries. Preserve anchor priority for character rendering even when backgrounds are detailed or other identity sheets are painterly.
+
+## Style-specific review
+
+Compare the actual candidate to the selected benchmark(s) and approved identity references:
+
+- Clearly drawn facial contours; expressive stylized eyes and simplified, recognizable facial planes.
+- Deliberate layered cel shadows with selective gradients, clean grouped hair locks and fine accent strands; drawn fabric and hands.
+- Preserve episode-specific faces and proportions at every shot scale. Reject continuous realistic facial modeling, oil-painted faces, photoreal skin or exaggerated chibi anatomy.
+- Realistic atmospheric depth and intricate environments are allowed; they must not turn the characters into a different medium.
+
+Complete the [shared style compliance checklist](../draconia-illustration/references/style-compliance-checklist.md). Flag deviations before recommending the candidate; revise using the locked preset instead of silently switching styles. Do not treat internal review as author approval.
