@@ -1,0 +1,102 @@
+# Draconia Chronicles — Illustration Style Guidelines
+
+Public, portable rendering guide for the Draconia Patch illustration series.
+
+**Catalogue:** four approved v1.0 presets (14 December 2026).  
+**Guide snapshot:** 21 December 2026.
+
+This file contains rendering instructions and style-consistency rules. It is not an asset registry, manuscript, approval record, or release authorization. The project's current approved visual references and scoped creative decisions remain authoritative for character identity, costumes, settings, and story continuity.
+
+## Preset selection and chapter consistency
+
+- Default to **Cinematic Anime**. Select another preset only on explicit author direction.
+- Record the exact preset name and version before rendering an installment or illustration set. Keep that preset consistent across the sequence, including revisions, unless the author explicitly changes it.
+- Apply one consistent rendering medium to all characters in a scene. Do not switch styles because of mood, cast size, framing, setting, renderer, or the rendering medium of a character-reference sheet.
+- Reuse the selected preset's master rendering instruction unchanged. Add scene-specific composition, action, setting, lighting, clothing, and lettering instructions separately.
+- Changes to a master rendering instruction or its governing benchmark set require a new preset version and author approval.
+
+## Approved rendering presets
+
+### Cinematic Anime — `cinematic-anime@1.0`
+
+**Default.** Use the standalone anime rendering anchor and an appropriate dramatic or ensemble benchmark. At review, compare against both dramatic and ensemble boundaries.
+
+**Master rendering instruction:**
+
+> refined theatrical anime, clearly drawn facial contours, expressive stylized eyes, simplified but recognizable facial planes, deliberate layered cel shadows with selective soft gradients, clean grouped hair locks and fine accent strands, carefully drawn fabric and hands. Cinematic framing, atmospheric depth and rich environment detail may be realistic without changing the character medium. Maintain episode-specific facial proportions across wide ensemble scenes and close-ups. Avoid continuous realistic facial modeling, oil-painted faces, photoreal skin and exaggerated chibi anatomy.
+
+### Romantic Painterly Anime — `romantic-painterly-anime@1.0`
+
+**Explicit selection required.** Use the matching painterly-anime benchmark.
+
+**Master rendering instruction:**
+
+> refined romantic illustrated-novel anime, moderately stylized facial proportions and eyes, delicate drawn contours, soft blended skin shading supported by visible illustrative shapes, fine hair strands and richly rendered knitwear and fabric. Preserve recognizable anime identity and apparent maturity. Use gently modeled facial planes, not photographic skin, oil portrait realism or hard theatrical cel shadows. Lighting and atmosphere follow the scene; romance is not a mandatory subject.
+
+### Classical Fantasy — `classical-fantasy@1.0`
+
+**Explicit selection required.** Use applicable portrait rendering anchors and the matching ensemble benchmark.
+
+**Master rendering instruction:**
+
+> cinematic painterly fantasy realism combining classical oil portraiture and high-end digital fantasy illustration. Refined semi-realistic facial anatomy, subtly idealized features, expressive natural eyes, individually rendered hair strands, delicate dimensional skin shading, richly textured fabrics and intricate environments. Old Master-inspired composition, atmospheric lighting, dimensional soft shadows, sophisticated color harmony and immersive depth. Illustrative rather than photographic; avoid exaggerated anime features, heavy outlines, plastic CGI and excessive smoothing. Lighting and mood follow the scene; candlelight is not mandatory.
+
+### Romantic Fantasy Realism — `romantic-fantasy-realism@1.0`
+
+**Explicit selection required.** Use the matching realism benchmark.
+
+**Master rendering instruction:**
+
+> idealized near-photoreal cinematic fantasy illustration, natural facial anatomy and expressive eyes, virtually invisible drawn contours, nuanced realistic light on skin and hair, physically convincing velvet, lace and metals, optical depth and cinematic lens aesthetics. Preserve identity and episode-specific proportions; no face redesign, adultification, plastic CGI, beauty-filter smoothing or anime cel shadows. Photographic sophistication without requiring a literal photograph. Lighting, wardrobe and composition follow the scene.
+
+## Reference hierarchy and application
+
+Resolve and use the applicable current approved original references for every new render or revision. Each reference must have an explicit role:
+
+| Reference role | Governs | Does not govern |
+| --- | --- | --- |
+| Standalone style anchor | Rendering medium, facial contour treatment, shading, eye stylization, hair and fabric rendering | Character identity, pose, costume, story event, incidental text |
+| Matching style benchmark | Preset fidelity and visual boundaries for a comparable composition | New character or story decisions |
+| Character identity sheet | Distinct face, hair, eyes, build, apparent maturity, proportions and relative scale | The medium of a mixed-cast narrative image |
+| Costume/accessory reference | Approved wardrobe, event-specific appearance and props | Unrelated identity or style changes |
+| Environment reference | Architecture, layout, atmosphere and continuity as applicable | Character rendering medium |
+
+A standalone rendering anchor takes priority for the *medium* when a character, costume, or environment reference was rendered differently. The identity sheet still controls the character's identity and episode-specific proportions. Never replace an approved face with that of a style-anchor subject or copy incidental poses, decorations, backgrounds or labels.
+
+Prioritize character rendering fidelity even when the environment is richly realistic. Reuse a suitable approved benchmark across the chapter, selecting the nearest composition benchmark where appropriate. When more than one benchmark defines the preset's boundaries, compare the result against all applicable examples during review.
+
+## Pre-render checklist
+
+1. Lock the intended preset and version for the illustration set.
+2. Resolve the correct identity, costume, environment, style anchor and matching benchmark for the depicted moment. Retrieve and visually inspect their actual approved originals.
+3. Identify the role of every reference. Verify that the selected renderer receives every required image; a link in a prompt or file access alone does not establish delivery.
+4. If reference limits prevent delivery, use a verified alternative packaging method with a documented panel mapping or stop. Never omit a required reference, silently change the provider or preset, or substitute a generic design. Do not infer numeric reference weights from order or file count.
+5. Use the unchanged master rendering instruction alongside the scene-specific brief. Preserve episode-specific visual continuity and the individual identities of all featured characters.
+6. Record the preset/version, reference roles, actual inputs, available renderer settings, prompt revision and output identifier. Mark unavailable or unsupported settings rather than inventing them.
+
+## Mandatory post-render style compliance
+
+Before recommending a candidate, visually compare it with the selected preset's actual rendering anchor and benchmark(s), and with the applicable approved identity references.
+
+- **Face and eyes:** appropriate facial anatomy, apparent maturity, recognition and degree of eye stylization.
+- **Contours and shadows:** the selected preset's intended line treatment, facial planes, shadow shapes and gradients.
+- **Surfaces and detail:** skin, hair, fabric and material rendering match the selected medium.
+- **Within-image consistency:** every character belongs to the same visual medium; complex ensemble scenes do not become more realistic merely because they contain more characters.
+- **Across-sequence consistency:** adjacent illustrations retain the same visual language, identity and episode-specific wardrobe continuity. Compare with the locked benchmark and already approved comparable artwork, not merely an isolated attractive result.
+- **Composition and anatomy:** check the scene's action, character count, blocking, scale, expressions, hands, anatomy, props and setting against the intended moment.
+
+Flag style leakage or drift and correct it before recommending a candidate. An attractive image produced in the wrong preset is not a successful render. A deliberately author-selected alternative is different from an unintended style deviation.
+
+The style check is part of ordinary internal artwork review; it does not create a separate author approval gate or replace explicit approval of the exact final artwork.
+
+## Narrative illustration and lettering
+
+For new installment illustration sets, plan ten distinct manuscript scenes in chronological order unless the author directs otherwise. Use readable dialogue balloons and/or narration boxes with exact approved manuscript wording and correct speaker attribution. Reserve space for lettering during composition, checking text, balloon tails and readability in the final artwork. Post-production lettering is acceptable. Recommend a lead or cover image while preserving chronological story order for inline illustrations.
+
+Existing approved work is not retroactively changed by this guide.
+
+## Scope and portability
+
+These rules describe visual targets, not a guarantee that different rendering providers will behave identically. Model settings and reference-conditioning capabilities vary. Verify actual outputs against the approved benchmarks instead of assuming equivalent results from identical prompt text.
+
+This public file deliberately excludes private asset links, original character-reference files, internal production records, unpublished manuscripts, and release details. Use separately authorized, current project assets when applying the guide.
