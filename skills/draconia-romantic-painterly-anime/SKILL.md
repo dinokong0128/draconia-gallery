@@ -11,9 +11,9 @@ Use only when explicitly selected by the author. Do not trigger merely because a
 
 ## Shared workflow
 
-If invoked directly, read and apply [draconia-illustration](../draconia-illustration/SKILL.md) (online fallback: [raw parent skill](https://raw.githubusercontent.com/dinokong0128/draconia-gallery/develop/skills/draconia-illustration/SKILL.md)) with this module selected; do not reroute to another style. If loaded by the parent skill, continue its shared workflow.
+If invoked directly, read and apply [draconia-illustration](../draconia-illustration/SKILL.md) (remote fallback: fetch `skills/draconia-illustration/SKILL.md` from this module's exact repository commit) with this module selected; do not reroute to another style. If loaded by the parent skill, continue its shared workflow.
 
-Read [STYLE_GUIDELINES.md](../../STYLE_GUIDELINES.md) (online fallback: [raw guide](https://raw.githubusercontent.com/dinokong0128/draconia-gallery/develop/STYLE_GUIDELINES.md)). Locate the **Romantic Painterly Anime — `romantic-painterly-anime@1.0`** entry. Extract its exact master rendering instruction unchanged. Append scene-specific direction separately. Do not copy the master text into this skill or change it without author-approved versioning.
+Read [STYLE_GUIDELINES.md](../../STYLE_GUIDELINES.md) (remote fallback: fetch `STYLE_GUIDELINES.md` from that same commit). Locate the **Romantic Painterly Anime — `romantic-painterly-anime@1.0`** entry. Extract its exact master rendering instruction unchanged. Append scene-specific direction separately. Do not copy the master text into this skill or change it without author-approved versioning.
 
 Verify that the current authoritative Visual Guideline still matches this preset version. Preserve scoped approvals, sequence lock, asset authority, and all shared preflight and review checks.
 
@@ -30,4 +30,4 @@ Compare the actual candidate to the selected benchmark(s) and approved identity 
 - Rich knitwear and fabric detail without losing recognizable illustrative identity or episode-specific maturity.
 - Reject photographic skin, oil portrait realism and hard theatrical cel shadows. The scene need not be romantic; lighting follows the brief.
 
-Complete the [shared style compliance checklist](../draconia-illustration/references/style-compliance-checklist.md). Flag deviations before recommending the candidate; revise using the locked preset instead of silently switching styles. Do not treat internal review as author approval.
+Apply the shared [style consistency protocol](../draconia-illustration/references/style-consistency-protocol.md), including anchor-first packaging, the pilot lock where applicable, and separate medium review. Complete the [shared style compliance checklist](../draconia-illustration/references/style-compliance-checklist.md). Flag deviations before recommending the candidate; revise using the locked preset instead of silently switching styles. Do not treat internal review as author approval.
