@@ -66,6 +66,10 @@ A standalone rendering anchor takes priority for the *medium* when a character, 
 
 Prioritize character rendering fidelity even when the environment is richly realistic. Reuse a suitable approved benchmark across the chapter, selecting the nearest composition benchmark where appropriate. When more than one benchmark defines the preset's boundaries, compare the result against all applicable examples during review.
 
+### Everyday indoor portrait comparison
+
+For a quiet, single-character indoor portrait, use the matching **A Quiet Afternoon v01** image from the current project registry as a secondary rendering comparison. Each style module identifies its own file. Keep the primary anchor and existing governing benchmarks in place. Compare the treatment of faces, hair, cloth and light without copying the subject, pose, props, setting or color cast. Keep identity and costume tied to their approved references. For other scene types, choose the closest applicable benchmark.
+
 ## Pre-render checklist
 
 1. Lock the intended preset and version for the illustration set.

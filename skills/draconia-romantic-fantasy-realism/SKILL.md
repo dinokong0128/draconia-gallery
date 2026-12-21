@@ -21,6 +21,8 @@ Verify that the current authoritative Visual Guideline still matches this preset
 
 Resolve the approved matching realism benchmark from the current registry. Use an applicable standalone style anchor if the registry specifies one. Preserve the approved episode-specific face and costume; a realism benchmark is not an identity replacement.
 
+For quiet indoor portraits, retrieve `Style_Romantic_Fantasy_Realism_Benchmark_A_Quiet_Afternoon_v01.png` from the live registry as a secondary comparison alongside the existing references. Compare skin texture, hair highlights and depth of field. Check jewelry and hair placement against the scene’s wardrobe and identity references.
+
 ## Style-specific review
 
 Compare the actual candidate to the selected benchmark(s) and approved identity references:

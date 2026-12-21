@@ -21,6 +21,8 @@ Verify that the current authoritative Visual Guideline still matches this preset
 
 Resolve the approved matching painterly-anime benchmark from the current registry. Use it to distinguish this preset from both harder theatrical cel shading and more realistic classical painting. Use an applicable standalone style anchor if the current registry specifies one.
 
+For quiet indoor portraits, retrieve `Style_Romantic_Painterly_Anime_Benchmark_A_Quiet_Afternoon_v01.png` from the live registry as a secondary comparison alongside the existing references. Compare fine facial lines, softly blended cheeks and individual hair strands against the more sharply shaded anime preset.
+
 ## Style-specific review
 
 Compare the actual candidate to the selected benchmark(s) and approved identity references:

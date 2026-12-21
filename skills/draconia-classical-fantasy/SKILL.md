@@ -21,6 +21,8 @@ Verify that the current authoritative Visual Guideline still matches this preset
 
 Resolve applicable current approved portrait rendering anchors (appropriate to subject maturity) and the matching ensemble benchmark when applicable. Use anchors for medium only and preserve the separate approved identity references.
 
+For quiet indoor portraits, retrieve `Style_Classical_Fantasy_Benchmark_A_Quiet_Afternoon_v01.png` from the live registry as a secondary comparison alongside the existing references. Compare visible brushwork on the cheeks, curls and reflected light. Keep hair color tied to the identity reference even in warm light.
+
 ## Style-specific review
 
 Compare the actual candidate to the selected benchmark(s) and approved identity references:
