@@ -21,6 +21,8 @@ Verify that the current authoritative Visual Guideline still matches this preset
 
 Use the approved standalone anime rendering anchor for medium and an approved matching dramatic or ensemble/comedy benchmark. Choose the nearest composition benchmark; evaluate against both dramatic and ensemble boundaries. Preserve anchor priority for character rendering even when backgrounds are detailed or other identity sheets are painterly.
 
+For quiet indoor portraits, retrieve `Style_Cinematic_Anime_Benchmark_A_Quiet_Afternoon_v01.png` from the live registry as a secondary comparison alongside the existing references. Compare the facial outline, grouped hair locks and distinct shadow shapes on the robe.
+
 ## Style-specific review
 
 Compare the actual candidate to the selected benchmark(s) and approved identity references:
