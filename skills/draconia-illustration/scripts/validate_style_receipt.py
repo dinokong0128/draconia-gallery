@@ -20,9 +20,9 @@ def validate(r):
     errors = []
     if not isinstance(r, dict):
         return ["Receipt must be a JSON object."]
-    if r.get("policy_version") != "1.1.0-draft":
+    if r.get("policy_version") != "1.2.0-draft":
         errors.append("Unexpected policy version for this draft validator.")
-    if r.get("preset") not in PRESETS:
+    if not nonempty(r.get("preset")) or r["preset"] not in PRESETS:
         errors.append("Missing or unrecognized unchanged preset ID.")
     if r.get("mode") not in ("standalone", "pilot", "batch"):
         errors.append("Mode must be standalone, pilot, or batch.")

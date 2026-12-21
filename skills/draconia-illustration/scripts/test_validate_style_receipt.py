@@ -3,7 +3,7 @@ import unittest
 from validate_style_receipt import validate, MAXIMA
 
 def receipt():
-    return dict(policy_version="1.1.0-draft", repository_commit="a"*40,
+    return dict(policy_version="1.2.0-draft", repository_commit="a"*40,
         scope="synthetic", scene_id="scene-1", preset="cinematic-anime@1.0",
         mode="pilot", provider="example", model="unknown", settings="unknown",
         prompt_revision="p1", candidate_id="example", candidate_sha256="b"*64,

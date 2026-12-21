@@ -1,4 +1,4 @@
-# Style compliance checklist — proposed workflow 1.1.0
+# Style compliance checklist — proposed workflow 1.2.0
 
 Use once per candidate, including cover, correction, conversion and retry. Read [style-consistency-protocol.md](style-consistency-protocol.md) and the selected module. Apply only under the workflow's authorized scope. Compare actual images, not labels, prompt claims or thumbnails alone.
 
@@ -24,3 +24,8 @@ Use once per candidate, including cover, correction, conversion and retry. Read 
 ## Disposition
 
 Record references compared, actual evidence, score components, critical violations, independent QA, corrective action and exact candidate/hash. Use PASS / REVIEW / FAIL / BLOCKED as defined in the protocol. Only PASS with all independent QA gates complete can be recommended to the author; no fabricated scores for missing evidence. A PASS is neither artwork approval nor release readiness. Re-evaluate every new revision.
+
+## After each outcome
+
+- [ ] Record the attempt, receipt or exact provider error, and remaining budget under the [shared retry policy](retry-policy.md).
+- [ ] Verify every correction against the original brief and recheck authority, delivery and safety before a retry. Stop when the decision requires a hold.

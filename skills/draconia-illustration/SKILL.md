@@ -5,7 +5,7 @@ description: Plan, brief, render, revise, and review illustrations for the Draco
 
 # Draconia illustration
 
-Apply the current project-approved illustration workflow. This revision proposes workflow policy 1.1.0; apply the new safeguards only after author approval and confirmation against live policy, or for explicitly authorized experimental calibration. Preserve the author's creative and visual decisions. This skill is a portable execution guide, not an approval, asset registry, manuscript, or publication authority.
+Apply the current project-approved illustration workflow. This revision proposes workflow policy 1.2.0; apply the new safeguards only after author approval and confirmation against live policy, or for explicitly authorized experimental calibration. Preserve the author's creative and visual decisions. This skill is a portable execution guide, not an approval, asset registry, manuscript, or publication authority.
 
 ## Load the workflow and select a style
 
@@ -45,6 +45,8 @@ Apply the current project-approved illustration workflow. This revision proposes
 
 ### 3. Prepare the brief and execute
 
+- Before submission, apply the authorization and attempt tracking in [retry-policy.md](references/retry-policy.md).
+
 - Extract the selected preset's exact master rendering instruction from the guide. Keep it unchanged. Add separate scene-specific direction covering cast/position, action, framing, setting, lighting, wardrobe, and lettering space.
 - Identify reference assignments by role and attachment order; do not assign numerical weights unless the renderer actually exposes them. Follow the project's prompt conventions while keeping the actual context accurate and observing renderer safety requirements; never disguise context to circumvent safeguards.
 - For a Grok handoff, provide one complete copy-ready prompt embedding every required reference URL, with reference roles, exact approved scene direction, and preset instruction. Use only authorized reference URLs; do not add private asset links to this public repository.
@@ -59,7 +61,13 @@ Apply the current project-approved illustration workflow. This revision proposes
 - Flag style leakage, incorrect identity or maturity, anatomy, cast/blocking, costume, setting, and lettering discrepancies. Correct or report them. Do not silently accept a failed style render. Do not add a new author approval gate.
 - Use exact approved manuscript wording and speaker attribution for balloons/narration. Verify placement, legibility and tails; post-production lettering is allowed.
 
-### 5. Preserve records and approvals
+### 5. Apply bounded automatic recovery
+
+- Read [retry-policy.md](references/retry-policy.md) before the first call. Follow its loop for all four presets, including errors with no image. Reserve each attempt in the private record, then use [retry_decision.py](scripts/retry_decision.py) after each result. Record visual evidence for any score.
+- For authorized retries, prepare the specific correction, repeat preflight and submit automatically only on RETRY. Share at most three retries across all failure types per illustration. Respect tighter author limits. End on a passing candidate, unresolved blocker or exhausted budget. A generic safety refusal requires a hold. A specific permitted issue can receive one substantive compliant correction under the retry policy.
+- Keep the current pilot lock intact. Do not dispatch dependent scenes while a pilot fails or needs revalidation.
+
+### 6. Preserve records and approvals
 
 - Update the applicable authorized production records according to the live project policy. Record the receipt, exact policy commit, lock revision, per-candidate score/evidence and immutable output identity; keep calibration candidates separate from canonical benchmarks. Keep candidate, rejected, and explicitly approved versions distinct.
 - Do not promote a reference, change an approved preset, amend a manuscript, approve artwork, or publish merely because this skill was invoked.

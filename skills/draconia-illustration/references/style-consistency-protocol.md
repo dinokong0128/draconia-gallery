@@ -1,4 +1,4 @@
-# Style consistency protocol — proposed workflow 1.1.0
+# Style consistency protocol — proposed workflow 1.2.0
 
 Scope: shared across the four unchanged presets. This is a draft for author review, or explicitly authorized calibration only. Live project policy remains authoritative. No new creator approval gate, change to approved artwork, or automatic benchmark promotion.
 
@@ -49,3 +49,7 @@ Record scope and scene, version/commit, actual input evidence, required referenc
 Freeze the baseline comparison with exact output hashes, prompts, roles and source revision. Treat all four outputs as experimental, not new governing benchmarks. First test one contrast pair with same scene, same renderer where feasible, same necessary identity/costume/environment refs, same canonical anchors and exact presets. Use a fresh matched control under the draft's anchor-first packaging (including the optional cross-preset staging image) and a treatment that removes only that optional image; express the same staging in text in both. Do not treat the older anchor-last baseline as a clean control for attribution. Keep all other role/ordering, prompt, provider and available settings as stable as possible; log any unavoidable packing/slot changes as confounders. Independent generation is stochastic, not pixel locked. Do not claim causality from one sample. Assess medium separately from story and identity; preserve and score both conditions at comparable scale. If improvement is promising, repeat across a dialogue or ensemble and a dramatic scene before approving production adoption. No regeneration of existing approvals or silent preset version changes.
 
 Maintain a coverage index of actual approved same-preset supplemental comparables by scene type (portrait/dialogue/ensemble/daylight/interior/action); do not invent coverage or promote a test image. Only author approval and verified live policy reconciliation can activate this draft for production.
+
+## 6. Recovery after each attempt
+
+Use the [shared retry policy](retry-policy.md) for every outcome. Inspect the actual candidate again after correction. Record provider failures without inventing an image receipt or score. Keep the entire history under the same attempt budget across restarts. A valid receipt can represent a failed image. Use the recovery decision to determine the next action.
