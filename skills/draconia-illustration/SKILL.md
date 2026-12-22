@@ -48,6 +48,12 @@ Apply the current project-approved illustration workflow. Preserve the author's 
 - Use the explicitly selected provider/model. Record actual input-delivery evidence, available model/settings, exact prompt revision and output identifier. Mark inaccessible or unsupported settings honestly.
 - Do not claim that a brief, link, intended attachment list or cached file proves generation or delivery.
 
+### Unspecified rejection during generation
+
+On the first unspecified rejection (including `other`), inspect the full provider response and request. If the request is compliant, the provider permits resubmission, no usable image was returned and the authorized budget allows it, automatically retry **once unchanged**. Reuse the exact prompt, provider, model, preset, settings and ordered reference bytes. Record both attempts. Do not guess a cause or invent a prompt edit. Stop on a second refusal, an explicit prohibition or an unresolved outcome. A returned image still needs the full style and scene checks.
+
+Count this submission against the original illustration limit (at most four calls total, or fewer if directed). Compare the saved request with the outgoing request before sending. Preserve all attempts across restarts. A specific rejection requires its own permitted resolution. Never alternate correction and unchanged retries after repeat refusals.
+
 ### 4. Review and correct
 
 - Read [style-compliance-checklist.md](references/style-compliance-checklist.md) before recommending a candidate. Apply both its shared checks and the selected module's style-specific checks against the actual approved references and nearest benchmark.

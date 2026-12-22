@@ -3,7 +3,7 @@
 Public, portable rendering guide for the Draconia Patch illustration series.
 
 **Catalogue:** four approved v1.0 presets (14 December 2026).  
-**Guide snapshot:** 21 December 2026.
+**Guide snapshot:** 22 December 2026.
 
 This file contains rendering instructions and style-consistency rules. It is not an asset registry, manuscript, approval record, or release authorization. The project's current approved visual references and scoped creative decisions remain authoritative for character identity, costumes, settings, and story continuity.
 
@@ -81,6 +81,10 @@ Use the matching **Pansy’s Move v01** portrait from the current registry as a 
 4. If reference limits prevent delivery, use a verified alternative packaging method with a documented panel mapping or stop. Never omit a required reference, silently change the provider or preset, or substitute a generic design. Do not infer numeric reference weights from order or file count.
 5. Use the unchanged master rendering instruction alongside the scene-specific brief. Preserve episode-specific visual continuity and the individual identities of all featured characters.
 6. Record the preset/version, reference roles, actual inputs, available renderer settings, prompt revision and output identifier. Mark unavailable or unsupported settings rather than inventing them.
+
+## Unspecified rejection during generation
+
+On the first unspecified rejection (including `other`), inspect the full provider response and request. If the request is compliant, the provider permits resubmission, no usable image was returned and the authorized budget allows it, automatically retry **once unchanged**. Reuse the exact prompt, provider, model, preset, settings and ordered reference bytes. Record both attempts. Do not guess a cause or invent a prompt edit. Stop on a second refusal, an explicit prohibition or an unresolved outcome. A returned image still needs the full style and scene checks. Count the retry against the existing call limit. Follow the [shared illustration workflow](skills/draconia-illustration/SKILL.md) for every preset.
 
 ## Mandatory post-render style compliance
 

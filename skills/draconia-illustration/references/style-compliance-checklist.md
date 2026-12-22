@@ -21,6 +21,10 @@ Use once per candidate, including revisions, before recommending the artwork. Co
 - [ ] Anatomy: correct hands, limbs, contact and believable poses; no accidental duplication.
 - [ ] Lettering if applicable: exact wording, correct speaker/balloon tail, readable placement and no unintended labels.
 
+## If generation returns no image
+
+- [ ] Record the response and verify the outcome. Follow the [shared workflow](../SKILL.md#unspecified-rejection-during-generation) for one permitted unchanged retry of a first unspecified rejection. Never score a missing image.
+
 ## Review record
 
 Record preset/version; candidate/revision identifier; actual reference and benchmark evidence; each discrepancy and action; any unavailable evidence; and recommendation:
