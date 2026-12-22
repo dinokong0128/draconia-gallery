@@ -1,0 +1,62 @@
+{
+  "policy_version": "1.2.0",
+  "repository_commit": null,
+  "scope": null,
+  "scene_id": null,
+  "preset": null,
+  "provider": null,
+  "model": null,
+  "settings": null,
+  "prompt_revision": null,
+  "candidate_id": null,
+  "candidate_sha256": null,
+  "primary_anchor": null,
+  "benchmark_comparisons": [],
+  "reference_delivery": {
+    "all_required_delivered": false,
+    "primary_anchor_standalone": false,
+    "evidence": null
+  },
+  "lock_revision": null,
+  "reviewer": null,
+  "dimensions": {
+    "face": {
+      "max": 25,
+      "score": null,
+      "observation": null
+    },
+    "contours": {
+      "max": 20,
+      "score": null,
+      "observation": null
+    },
+    "shading": {
+      "max": 20,
+      "score": null,
+      "observation": null
+    },
+    "hair": {
+      "max": 15,
+      "score": null,
+      "observation": null
+    },
+    "proportions": {
+      "max": 10,
+      "score": null,
+      "observation": null
+    },
+    "materials": {
+      "max": 10,
+      "score": null,
+      "observation": null
+    }
+  },
+  "total": null,
+  "critical_violations": [],
+  "independent_qa": "NOT_REVIEWED",
+  "disposition": "BLOCKED",
+  "next_action": null,
+  "mode": null,
+  "actual_image_inspected": false,
+  "lock_compatible": null
+}

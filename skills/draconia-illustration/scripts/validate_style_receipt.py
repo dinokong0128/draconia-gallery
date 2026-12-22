@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+"""Validate declared style receipt evidence and disposition. Does not inspect images."""
+import json
+import re
+import sys
+from pathlib import Path
+
+MAXIMA = {"face": 25, "contours": 20, "shading": 20, "hair": 15,
+          "proportions": 10, "materials": 10}
+PRESETS = {"cinematic-anime@1.0", "romantic-painterly-anime@1.0",
+           "classical-fantasy@1.0", "romantic-fantasy-realism@1.0"}
+
+def nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+def hex_id(value, length):
+    return isinstance(value, str) and re.fullmatch(r"[a-fA-F0-9]{%d}" % length, value) is not None
+
+def validate(r):
+    errors = []
+    if not isinstance(r, dict):
+        return ["Receipt must be a JSON object."]
+    if r.get("policy_version") != "1.2.0":
+        errors.append("Expected policy_version 1.2.0. For historical receipts use the validator from the recorded commit.")
+    if not nonempty(r.get("preset")) or r["preset"] not in PRESETS:
+        errors.append("Missing or unrecognized unchanged preset ID.")
+    if r.get("mode") not in ("standalone", "pilot", "batch"):
+        errors.append("Mode must be standalone, pilot, or batch.")
+    for field in ("scope", "scene_id", "provider", "model", "prompt_revision",
+                  "candidate_id", "reviewer", "primary_anchor", "next_action"):
+        if not nonempty(r.get(field)):
+            errors.append("Missing " + field + ". For unavailable model use 'unknown'.")
+    if r.get("settings") is None:
+        errors.append("Record actual settings or explicitly mark unknown.")
+    if not hex_id(r.get("repository_commit"), 40):
+        errors.append("Missing pinned repository commit.")
+    if not hex_id(r.get("candidate_sha256"), 64):
+        errors.append("Missing candidate SHA-256.")
+    delivery = r.get("reference_delivery")
+    delivery_ok = isinstance(delivery, dict) and delivery.get("all_required_delivered") is True and delivery.get("primary_anchor_standalone") is True and nonempty(delivery.get("evidence"))
+    comparisons = r.get("benchmark_comparisons")
+    compared = isinstance(comparisons, list) and bool(comparisons) and all(isinstance(c, dict) and nonempty(c.get("reference")) and nonempty(c.get("observation")) for c in comparisons)
+    inspected = r.get("actual_image_inspected") is True
+    lock_ok = r.get("mode") != "batch" or (nonempty(r.get("lock_revision")) and r.get("lock_compatible") is True)
+    critical = r.get("critical_violations")
+    if not isinstance(critical, list) or any(not nonempty(x) for x in critical):
+        errors.append("Critical violations must be a list of concrete observations.")
+        critical = []
+    qa = r.get("independent_qa")
+    if qa not in ("PASS", "FAIL", "NOT_REVIEWED"):
+        errors.append("Independent QA must be PASS, FAIL or NOT_REVIEWED.")
+    dimensions = r.get("dimensions")
+    scores = []
+    if not isinstance(dimensions, dict) or set(dimensions) != set(MAXIMA):
+        errors.append("Use exactly the six defined score dimensions.")
+    else:
+        for key, maximum in MAXIMA.items():
+            d = dimensions[key]
+            if not isinstance(d, dict) or d.get("max") != maximum:
+                errors.append("Invalid dimension definition: " + key)
+                continue
+            score = d.get("score")
+            if type(score) is int and 0 <= score <= maximum and nonempty(d.get("observation")):
+                scores.append(score)
+            elif score is not None:
+                errors.append("Invalid or unsupported score: " + key)
+    complete = len(scores) == len(MAXIMA)
+    evidence_ok = delivery_ok and compared and inspected and complete and qa != "NOT_REVIEWED"
+    if complete:
+        total = sum(scores)
+        if type(r.get("total")) is not int or r["total"] != total:
+            errors.append("Total must equal the six dimension scores.")
+    else:
+        total = None
+        if r.get("total") is not None:
+            errors.append("Do not assign a total to incomplete scoring.")
+    if not evidence_ok:
+        expected = "BLOCKED"
+    elif critical or not lock_ok or qa == "FAIL" or total < 80:
+        expected = "FAIL"
+    elif total < 90:
+        expected = "REVIEW"
+    else:
+        expected = "PASS"
+    if r.get("disposition") != expected:
+        errors.append("Disposition must be " + expected + " for the recorded evidence.")
+    # A pass cannot coexist with missing/unverified evidence; no score can waive QA or lock.
+    return errors
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit("Usage: python3 validate_style_receipt.py RECEIPT.json")
+    try:
+        receipt = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        sys.exit(str(exc))
+    problems = validate(receipt)
+    if problems:
+        print("\n".join(problems), file=sys.stderr)
+        sys.exit(1)
+    print("Receipt mechanically valid; visual fidelity and approval are not certified.")

@@ -1,36 +1,36 @@
-# Style compliance checklist
+# Style compliance checklist — workflow 1.2.0
 
-Use once per candidate, including revisions, before recommending the artwork. Consult the [public style guide](../../../STYLE_GUIDELINES.md) and selected style module for the exact visual target. Make comparisons using actual approved originals, not names or prompt claims alone.
+Use once per candidate, including cover, correction, conversion and retry. Read [style-consistency-protocol.md](style-consistency-protocol.md) and the selected module. Apply only under the workflow's authorized scope. Compare actual images, not labels, prompt claims or thumbnails alone.
 
 ## Preflight
 
-- [ ] Exact installment/scene or standalone scope and appropriate authorization resolved.
-- [ ] Preset name/version and sequence lock recorded; any non-default choice explicitly authorized.
-- [ ] Current scoped identity, costume, environment, rendering anchor (where applicable), and matching benchmark(s) resolved, retrieved, inspected, and supplied.
-- [ ] Reference roles and actual input mapping verified; any packaging limitations documented.
-- [ ] Exact immutable master instruction used separately from scene direction; provider/model and available settings recorded.
+- [ ] Exact scope, approved scene/manuscript revision where applicable, preset/version, policy commit, and generation authorization resolved.
+- [ ] Required original identity/costume/props/environment and canonical style refs retrieved, checked against live approval scope and inspected.
+- [ ] Primary style anchor standalone; nearest same-preset benchmark used; reference roles, ordered delivery, any board mapping/hashes and unavoidable cross-preset risk documented.
+- [ ] Exact preset instruction unchanged; scene-specific direction separated; actual available provider/model/settings recorded.
+- [ ] Multi-image set: only representative pilot until lock PASS; later scenes match pinned lock revision and conditioning or undergo revalidation.
 
-## Visual check
+## Candidate inspection (record observations, not ticks alone)
 
-- [ ] Face/eyes: recognizable individual identities, apparent maturity, anatomy, proportions and intended eye stylization.
-- [ ] Contours/shadows: match the selected preset's line treatment, facial planes, shadow shapes and gradients.
-- [ ] Skin/hair/materials: match the selected preset's rendering medium.
-- [ ] Mixed cast: consistent medium across all subjects, including distant figures and ensemble scenes.
-- [ ] Sequence: compare with applicable anchor/benchmark and adjacent approved or candidate artwork under the same locked preset.
-- [ ] Scene: accurate cast count, blocking, action, expressions, relative scale, wardrobe, scenery and props.
-- [ ] Anatomy: correct hands, limbs, contact and believable poses; no accidental duplication.
-- [ ] Lettering if applicable: exact wording, correct speaker/balloon tail, readable placement and no unintended labels.
+- [ ] Face and eyes: construction and degree of stylization match the target; approved identity/maturity separately checked.
+- [ ] Contours, shadow shapes and gradients: match the target, not whichever common source dominates.
+- [ ] Hair: grouping/strands and rendering match the target.
+- [ ] Proportion consistency: appropriate rendering across shot scale and all cast, distinct approved identities preserved.
+- [ ] Environment/material treatment: target medium, without judging style by lighting, palette or magical effects alone.
+- [ ] Compare against standalone anchor, matching benchmark, locked pilot, adjacent images (where applicable) and nearest preset boundary. Record the specific comparison and score per protocol.
+- [ ] Scene, cast count, blocking, action, expression, scale, wardrobe, scenery, props, anatomy, hands and contact are independently correct.
+- [ ] Lettering if applicable: exact wording, correct speaker, readable placement and no unintended labels. For edits compare locked source details.
 
 ## If generation returns no image
 
 - [ ] Record the response and verify the outcome. Follow the [shared workflow](../SKILL.md#unspecified-rejection-during-generation) for one permitted unchanged retry of a first unspecified rejection. Never score a missing image.
 
-## Review record
+## Disposition
 
-Record preset/version; candidate/revision identifier; actual reference and benchmark evidence; each discrepancy and action; any unavailable evidence; and recommendation:
+Record references compared, actual evidence, score components, critical violations, independent QA, corrective action and exact candidate/hash. Use PASS / REVIEW / FAIL / BLOCKED as defined in the protocol. Only PASS with all independent QA gates complete can be recommended to the author; no fabricated scores for missing evidence. A PASS is neither artwork approval nor release readiness. Re-evaluate every new revision.
 
-- **PASS:** sufficient evidence and no material style/scene discrepancy; recommend for ordinary author review.
-- **REVISE:** correct the discrepancy and repeat the check on the new candidate.
-- **BLOCKED:** missing required authority/input/verification prevents the affected action.
+## After each outcome
 
-A pass is an internal quality recommendation, not author approval or release readiness. Preserve author decisions and existing approval gates.
+- [ ] Record the attempt, receipt or exact provider error, and remaining budget under the [shared retry policy](retry-policy.md).
+- [ ] For an unspecified rejection, confirm no output, check provider rules and compare the original and outgoing request hashes. Allow one unchanged retry within the shared budget. A second refusal stops the illustration.
+- [ ] Verify every correction against the original brief and recheck authority, delivery and safety before a retry. Stop when the decision requires a hold.
