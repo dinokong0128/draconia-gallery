@@ -1,0 +1,56 @@
+"""Regression tests for the text-only edition. No credentials or image calls."""
+import json
+import re
+import tempfile
+import unittest
+from pathlib import Path
+
+import export_chatgpt as chat
+import package_skills as packages
+
+
+class ChatGPTExport(unittest.TestCase):
+    def setUp(self):
+        self.files = chat.build()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.dest = Path(temp.name)
+
+    def test_text_only_and_resolvable(self):
+        entry = self.files["SKILL.md"]
+        links = set(re.findall(r"\]\((references/[^)]+)\)", entry))
+        self.assertEqual(links | {"SKILL.md"}, set(self.files))
+        self.assertEqual(len(links), 5)
+        self.assertTrue(all(p.endswith((".md", ".json")) for p in self.files))
+        self.assertIn("name: draconia-art-review\n", entry)
+        self.assertIn(chat.PIN, entry)
+        self.assertIn("edition " + packages.VERSION, entry)
+        self.assertIn("native image tool", entry)
+        self.assertIn("One call means no retries", entry)
+
+    def test_same_masters_benchmarks_and_receipt(self):
+        portable = packages.render({k: chat.source(k) for k in packages.inputs()}, "a"*40)
+        for slug, name in zip(packages.STYLES, packages.MODULES):
+            style = self.files["references/" + slug + ".md"]
+            direct = portable[name]["SKILL.md"]
+            self.assertEqual(re.findall("^> .+$", style, re.M), re.findall("^> .+$", direct, re.M))
+            self.assertEqual(style.count("_v01.png"), 4)
+            self.assertEqual(re.findall(r"Style_\w+\.png", style), re.findall(r"Style_\w+\.png", direct))
+        receipt = "references/style-review-receipt.json"
+        self.assertEqual(self.files[receipt], portable[packages.PARENT][receipt])
+        self.assertEqual(json.loads(self.files[receipt])["policy_version"], packages.POLICY)
+
+    def test_changed_master_blocks_export(self):
+        with self.assertRaisesRegex(ValueError, "drift"):
+            chat.build(lambda k: chat.source(k).replace("refined theatrical anime", "changed"))
+
+    def test_detect_edits_without_rewriting(self):
+        chat.write(self.files, self.dest)
+        chat.verify(self.files, self.dest)
+        target = self.dest / "SKILL.md"
+        target.write_text("local change")
+        with self.assertRaises(ValueError):
+            chat.verify(self.files, self.dest)
+        with self.assertRaises(ValueError):
+            chat.write(self.files, self.dest)
+        self.assertEqual(target.read_text(), "local change")

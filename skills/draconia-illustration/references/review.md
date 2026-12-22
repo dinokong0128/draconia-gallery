@@ -1,0 +1,13 @@
+# Review each result
+
+Keep complete ordered attempts with unique id and outcome, retry_authorized and max_calls (1–4, false authorization for one). Preserve private provider evidence. For no image, record response, stage and available request ID, omit receipt and scores and consult retry-policy.md immediately.
+
+For each image including edits, verify preflight and inspect the actual full scene and details at useful resolution. Compare characters against the standalone anchor, nearest applicable same-preset benchmarks, relevant approved comparables, locked pilot and adjacent scenes. Check the module's style boundaries. Scenery, mood and effects alone cannot establish medium.
+
+Use references/style-review-receipt.json. Set mode to standalone (including a single edit), pilot or batch. Supply primary_anchor as a filename string. Each benchmark_comparisons item needs a reference string and an observation string. Keep full asset metadata in the input record. Supply exact candidate ID/hash, scope, versions, delivery, comparisons, corrections and next action. Give concrete observations and integer scores for facial planes and eye stylization (25), contours and edges (20), shadow shapes, gradients and color (20), hair grouping and strands (15), proportion consistency across cast and shot scales (10), environment and materials including fabric (10).
+
+Independently check identity, maturity, chronology, cast count, blocking, action, expression, scale, anatomy, hands/contact, costumes, props, setting, source preservation and exact readable lettering, speaker and tails. Post-production lettering is allowed.
+
+Missing inspection, required evidence or review means BLOCKED. Never invent a score. Wrong medium or style authority, mixed-cast drift, incompatible lock, failed independent QA or total below 80 means FAIL with complete evidence. Otherwise 80–89 REVIEW and 90–100 PASS. Record critical violations. Only the author can grant an exception for an exact candidate with recorded reason.
+
+Run `python3 -B scripts/validate_style_receipt.py` on each receipt. Attach it to its image attempt. After every outcome run `python3 -B scripts/retry_decision.py` on the full private job with Python 3. Read the JSON action. Only READY_FOR_REVIEW permits recommending a candidate after visual PASS and QA. Approval and release remain separate. HOLD stops the affected scene. For PREPARE or RETRY follow retry-policy.md automatically within scope. For any first unspecified rejection verify provider permission, compliance and no output before one identical retry within budget. A second refusal of either kind stops the illustration. Preserve all attempts and keep dependent work paused until a valid lock.

@@ -1,21 +1,15 @@
 ---
 name: draconia-classical-fantasy
-description: Apply and evaluate the explicitly selected Classical Fantasy preset for Draconia Chronicles illustrations and revisions; classical oil-inspired illustrative realism rather than anime or photography.
+description: Apply and review Classical Fantasy for Draconia illustrations when explicitly selected.
 ---
 
 # Classical Fantasy
 
-**Preset:** `classical-fantasy@1.0`.
+Preset `classical-fantasy@1.0`. Requires explicit author selection.
 
-Use only when explicitly selected by the author. Do not equate dramatic or historical fantasy scenes with automatic Classical Fantasy selection.
-
-## Shared workflow
-
-If invoked directly, read and apply [draconia-illustration](../draconia-illustration/SKILL.md) (remote fallback: fetch `skills/draconia-illustration/SKILL.md` from this module's exact repository commit) with this module selected; do not reroute to another style. If loaded by the parent skill, continue its shared workflow.
-
-Read [STYLE_GUIDELINES.md](../../STYLE_GUIDELINES.md) (remote fallback: fetch `STYLE_GUIDELINES.md` from that same commit). Locate the **Classical Fantasy — `classical-fantasy@1.0`** entry. Extract its exact master rendering instruction unchanged. Append scene-specific direction separately. Do not copy the master text into this skill or change it without author-approved versioning.
-
-Verify that the current authoritative Visual Guideline still matches this preset version. Preserve scoped approvals, sequence lock, asset authority, and all shared preflight and review checks.
+<!-- source -->
+If invoked directly apply the [shared workflow](../draconia-illustration/SKILL.md) once with this preset. At the same immutable commit read [the master instruction](../../STYLE_GUIDELINES.md#L38-L44), lines 38–44 only. Verify the preset heading and use the full quoted instruction verbatim. If unavailable or inconsistent stop.
+<!-- end source -->
 
 ## Anchor and benchmark selection
 
@@ -35,5 +29,3 @@ Compare the actual candidate to the selected benchmark(s) and approved identity 
 - Individually rendered hair, delicate dimensional skin shading, textured fabrics and intricate environments.
 - Painterly illustrative quality, sophisticated color harmony, dimensional soft shadows, atmospheric lighting, immersive depth.
 - Reject exaggerated anime features, heavy outlines, plastic CGI and excessive smoothing. Keep mood and lighting scene-specific; candlelight is not required.
-
-Apply the shared [style consistency protocol](../draconia-illustration/references/style-consistency-protocol.md), including anchor-first packaging, the pilot lock where applicable, and separate medium review. Complete the [shared style compliance checklist](../draconia-illustration/references/style-compliance-checklist.md). Flag deviations before recommending the candidate; revise using the locked preset instead of silently switching styles. Do not treat internal review as author approval.

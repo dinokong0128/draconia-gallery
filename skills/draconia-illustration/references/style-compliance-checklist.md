@@ -23,7 +23,7 @@ Use once per candidate, including cover, correction, conversion and retry. Read 
 
 ## If generation returns no image
 
-- [ ] Record the response and verify the outcome. Follow the [shared workflow](../SKILL.md#unspecified-rejection-during-generation) for one permitted unchanged retry of a first unspecified rejection. Never score a missing image.
+- [ ] Record the response and verify the outcome. Follow the [shared workflow](retry-policy.md) for one permitted unchanged retry of a first unspecified rejection. Never score a missing image.
 
 ## Disposition
 

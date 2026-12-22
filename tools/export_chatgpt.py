@@ -1,22 +1,25 @@
 """Export the text-only ChatGPT edition from the pinned Draconia gallery.
 
-Run python3 tools/export_chatgpt.py DESTINATION from a checkout containing
-the policy history. DESTINATION is an existing skill directory or an empty
+Run python3 tools/export_chatgpt.py DESTINATION from the gallery source tree.
+No Git history, credentials or network access are required. DESTINATION is an existing skill directory or an empty
 output directory. Rebuild only the managed Markdown and receipt files.
 """
 import argparse
 import json
 from pathlib import Path
 import re
-import subprocess
+import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = "7d60dfb0cf76b384bf16e392dc679869db36ed01"
 ENTRY = "draconia-art-review"
+# Fingerprint of the four approved style pages and the 1.2.0 receipt from PIN.
+# Update both together only after reviewing a new policy source.
+REFERENCE_HASH = "eb6991f7748a214ad27bc1607276b44076ae6c3dbfd7df567f1f901b14dc9438"
 
 
 def source(path):
-    return subprocess.check_output(["git", "show", PIN + ":" + path], cwd=ROOT).decode()
+    return (ROOT / path).read_text(encoding="utf-8")
 
 
 def build(read=source):
@@ -31,7 +34,7 @@ def build(read=source):
         if f"`{slug}@1.0`" not in page:
             raise ValueError(slug)
         _, details = page.split("## Anchor and benchmark selection")
-        details, _ = details.split("Apply the shared [style consistency protocol]")
+        details = details.split("Apply the shared [style consistency protocol]", 1)[0]
         if details.count("_v01.png") != 4:
             raise ValueError("Check benchmark set " + slug)
         ref = f"references/{slug}.md"
@@ -43,6 +46,8 @@ def build(read=source):
     files[receipt] = read("skills/draconia-illustration/" + receipt)
     if json.loads(files[receipt])["policy_version"] != "1.2.0":
         raise ValueError("Check receipt version")
+    if hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest() != REFERENCE_HASH:
+        raise ValueError("Style or receipt drift from approved revision " + PIN)
     template = Path(__file__).with_name("chatgpt-illustration.md").read_text(encoding="utf-8")
     files["SKILL.md"] = template.replace("{{PIN}}", PIN).replace("{{ROUTES}}", "\n".join(routes))
     if "{{" in files["SKILL.md"] or f"name: {ENTRY}\n" not in files["SKILL.md"]:
@@ -65,7 +70,21 @@ def write(files, dest):
         path.write_bytes(content.encode())
 
 
+def verify(files, dest):
+    """Compare managed files only. Hosts may add their own UI metadata."""
+    for rel, content in files.items():
+        path = dest / rel
+        if path.is_symlink() or not path.is_file() or path.read_bytes() != content.encode():
+            raise ValueError("Missing or modified file: " + rel)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("destination", type=Path)
-    write(build(), cli.parse_args().destination)
+    cli.add_argument("--check", action="store_true", help="Check without writing")
+    args = cli.parse_args()
+    contents = build()
+    if not args.check:
+        write(contents, args.destination)
+    verify(contents, args.destination)
+    print("Verified", len(contents), "managed files for", ENTRY)
