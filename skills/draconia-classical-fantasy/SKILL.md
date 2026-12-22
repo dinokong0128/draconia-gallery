@@ -23,6 +23,8 @@ Resolve applicable current approved portrait rendering anchors (appropriate to s
 
 For quiet indoor portraits, retrieve `Style_Classical_Fantasy_Benchmark_A_Quiet_Afternoon_v01.png` from the live registry as a secondary comparison alongside the existing references. Compare visible brushwork on the cheeks, curls and reflected light. Keep hair color tied to the identity reference even in warm light.
 
+For indoor portraits of Pansy and seated chess scenes, use `Style_Classical_Fantasy_Benchmark_Pansys_Move_v01.png` from the live registry as a secondary style comparison. Look for visible brushwork across the face, hand and leather. Keep the character sheets authoritative for both players and follow the new scene for pose and action.
+
 ## Style-specific review
 
 Compare the actual candidate to the selected benchmark(s) and approved identity references:

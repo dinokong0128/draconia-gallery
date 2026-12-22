@@ -23,6 +23,8 @@ Resolve the approved matching realism benchmark from the current registry. Use a
 
 For quiet indoor portraits, retrieve `Style_Romantic_Fantasy_Realism_Benchmark_A_Quiet_Afternoon_v01.png` from the live registry as a secondary comparison alongside the existing references. Compare skin texture, hair highlights and depth of field. Check jewelry and hair placement against the scene’s wardrobe and identity references.
 
+For indoor portraits of Pansy and seated chess scenes, use `Style_Romantic_Fantasy_Realism_Benchmark_Pansys_Move_v01.png` from the live registry as a secondary style comparison. Check skin and hair detail, natural reflections and optical depth. Keep the character sheets authoritative for both players and follow the new scene for pose and action.
+
 ## Style-specific review
 
 Compare the actual candidate to the selected benchmark(s) and approved identity references:
