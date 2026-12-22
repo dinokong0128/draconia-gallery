@@ -24,6 +24,21 @@ def prepare(*events):
                               provider_compliant=True, issue_resolved=True)
 
 
+def rejected(n=1, **fields):
+    event = dict(id=str(n), outcome="safety", stage="output", specific_issue="other",
+                 revision_permitted=False, confirmed_no_output=True, request_sha256="a"*64)
+    event.update(fields)
+    return event
+
+
+def unchanged(*events):
+    prepare(*events)
+    plan = events[-1]["next"]
+    plan.pop("issue_resolved")
+    plan.pop("change")
+    plan["request_sha256"] = events[-1]["request_sha256"]
+
+
 class TestRecovery(unittest.TestCase):
     def test_borderline(self):
         a = image(1, 80)
@@ -51,10 +66,66 @@ class TestRecovery(unittest.TestCase):
         self.assertEqual(check(image(1), retry_authorized=False)["action"], "HOLD")
         self.assertEqual(check(image(1), max_calls=1)["action"], "HOLD")
 
-    def test_generic_refusal(self):
-        for issue in (None, "other", "unknown", "moderation_blocked"):
-            event = dict(id="1", outcome="safety", specific_issue=issue, revision_permitted=True)
-            self.assertEqual(check(event)["action"], "HOLD")
+    def test_unspecified_retries_once_without_a_correction(self):
+        for issue in (None, "", " OTHER ", "unknown", "unspecified", "moderation_blocked"):
+            with self.subTest(issue=issue):
+                a = rejected(specific_issue=issue)
+                self.assertEqual(check(a), dict(action="PREPARE", reason="retry_unchanged"))
+                unchanged(a)
+                self.assertEqual(check(a), dict(action="RETRY", reason="retry_unchanged"))
+                b = dict(image(2, 96), request_sha256=a["request_sha256"])
+                self.assertEqual(check(a, b)["action"], "READY_FOR_REVIEW")
+                self.assertEqual(check(a, rejected(2))["action"], "HOLD")
+
+    def test_no_output_requires_confirmation(self):
+        a = rejected()
+        del a["confirmed_no_output"]
+        unchanged(a)
+        self.assertEqual(check(a)["action"], "PREPARE")
+        self.assertEqual(check(rejected(confirmed_no_output=False))["action"], "HOLD")
+        self.assertEqual(check(rejected(retry_permitted=False))["action"], "HOLD")
+        self.assertEqual(check(rejected(specific_issue=["other", "specific"]))["action"], "HOLD")
+        self.assertEqual(check(rejected(outcome="unknown"))["action"], "HOLD")
+
+    def test_unchanged_needs_matching_request_and_preflight(self):
+        a = rejected()
+        unchanged(a)
+        for field in ("provider_compliant", "scope_preserved", "preflight_passed"):
+            bad = dict(a, next={**a["next"], field: False})
+            self.assertEqual(check(bad)["action"], "PREPARE")
+        for bad in ({"change": "rewrite"}, {"request_sha256": "b"*64},
+                    {"strategy": "repair_request"}):
+            self.assertEqual(check(dict(a, next={**a["next"], **bad}))["action"], "PREPARE")
+        for digest in (None, "", "x"*64):
+            self.assertEqual(check(dict(a, request_sha256=digest,
+                                        next=dict(a["next"], request_sha256=digest)))["action"],
+                             "PREPARE")
+        self.assertEqual(check(a, image(2, 95))["action"], "HOLD")
+        self.assertEqual(check(a, dict(image(2, 95), request_sha256="c"*64))["action"], "HOLD")
+
+    def test_shared_limit_and_authorization(self):
+        a = dict(id="1", outcome="invalid_request", confirmed_no_output=True,
+                 specific_issue="attachment count")
+        prepare(a)
+        b = rejected(2)
+        unchanged(a, b)
+        self.assertEqual(check(a, b, retry_authorized=False)["action"], "HOLD")
+        self.assertEqual(check(a, b, max_calls=2)["action"], "HOLD")
+        self.assertEqual(check(a, b, max_calls=3)["action"], "RETRY")
+        c = dict(image(3, 83), request_sha256=b["request_sha256"])
+        self.assertEqual(check(a, b, c, max_calls=3)["action"], "HOLD")
+        prepare(a, b, c)
+        self.assertEqual(check(a, b, c)["reason"], "targeted_correction")
+        self.assertEqual(check(a, b, c, image(4, 95))["action"], "READY_FOR_REVIEW")
+        self.assertEqual(check(a, b, c, rejected(4))["action"], "HOLD")
+
+    def test_one_refusal_budget_across_both_paths(self):
+        a = rejected()
+        unchanged(a)
+        b = rejected(2, specific_issue="specific documented problem", revision_permitted=True)
+        self.assertEqual(check(a, b)["action"], "HOLD")
+        prepare(b)
+        self.assertEqual(check(b, a)["action"], "HOLD")
 
     def test_explicit_correction(self):
         a = dict(id="1", outcome="safety", specific_issue="specific documented problem")

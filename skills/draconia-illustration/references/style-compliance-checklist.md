@@ -28,4 +28,5 @@ Record references compared, actual evidence, score components, critical violatio
 ## After each outcome
 
 - [ ] Record the attempt, receipt or exact provider error, and remaining budget under the [shared retry policy](retry-policy.md).
+- [ ] For an unspecified rejection, confirm no output, check provider rules and compare the original and outgoing request hashes. Allow one unchanged retry within the shared budget. A second refusal stops the illustration.
 - [ ] Verify every correction against the original brief and recheck authority, delivery and safety before a retry. Stop when the decision requires a hold.

@@ -3,7 +3,7 @@
 Public, portable rendering guide for the Draconia Patch illustration series.
 
 **Catalogue:** four approved v1.0 presets (14 December 2026).  
-**Guide snapshot:** 21 December 2026.  
+**Guide snapshot:** 22 December 2026.  
 **Workflow policy:** 1.2.0 — proposed safeguards, pending author approval and synchronization with the live project policy. The frozen 1.0.0 baseline is commit `38ad34e861743be70ffdb5eb4469a018a5191cf6`. All four preset definitions remain at v1.0.
 
 This file contains rendering instructions and style-consistency rules. It is not an asset registry, manuscript, approval record, or release authorization. The project's current approved visual references and scoped creative decisions remain authoritative for character identity, costumes, settings, and story continuity.
@@ -109,7 +109,7 @@ Apply only after author approval and reconciliation with the authoritative proje
 5. Use the shared [style consistency protocol](skills/draconia-illustration/references/style-consistency-protocol.md) and [compliance checklist](skills/draconia-illustration/references/style-compliance-checklist.md) for preflight, scored review, pilot lock and versioned provenance. A visual reviewer supplies the assessment; mechanical validation never certifies visual fidelity.
 6. Treat test outputs as supplemental calibration evidence only, not canonical benchmarks or approved production assets. Keep production records and private refs in the authorized workspace.
 
-7. Use [bounded automatic correction](skills/draconia-illustration/references/retry-policy.md) in the parent workflow. Allow up to three authorized retries per illustration, including at most one substantive, provider-permitted correction of a specific safety issue. Preserve exact approvals and hold unresolved refusals. Keep experimental results separate from corrected follow-ups.
+7. Apply the [shared retry policy](skills/draconia-illustration/references/retry-policy.md). Within three authorized retries per illustration, the first unspecified rejection gets one identical resubmission after compliance and no-output checks. A specific refusal requires a permitted substantive correction. Stop on a second refusal of either kind. The author approved the unchanged retry rule on 22 December 2026. The broader workflow remains a draft.
 
 ## Narrative illustration and lettering
 

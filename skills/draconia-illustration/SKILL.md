@@ -5,7 +5,7 @@ description: Plan, brief, render, revise, and review illustrations for the Draco
 
 # Draconia illustration
 
-Apply the current project-approved illustration workflow. This revision proposes workflow policy 1.2.0; apply the new safeguards only after author approval and confirmation against live policy, or for explicitly authorized experimental calibration. Preserve the author's creative and visual decisions. This skill is a portable execution guide, not an approval, asset registry, manuscript, or publication authority.
+Apply the current project-approved illustration workflow. The author approved the one-time unchanged retry rule on 22 December 2026. For the rest of proposed workflow policy 1.2.0, apply the new safeguards only after author approval and confirmation against live policy, or for explicitly authorized experimental calibration. Preserve the author's creative and visual decisions. This skill is a portable execution guide, not an approval, asset registry, manuscript, or publication authority.
 
 ## Load the workflow and select a style
 
@@ -64,7 +64,7 @@ Apply the current project-approved illustration workflow. This revision proposes
 ### 5. Apply bounded automatic recovery
 
 - Read [retry-policy.md](references/retry-policy.md) before the first call. Follow its loop for all four presets, including errors with no image. Reserve each attempt in the private record, then use [retry_decision.py](scripts/retry_decision.py) after each result. Record visual evidence for any score.
-- For authorized retries, prepare the specific correction, repeat preflight and submit automatically only on RETRY. Share at most three retries across all failure types per illustration. Respect tighter author limits. End on a passing candidate, unresolved blocker or exhausted budget. A generic safety refusal requires a hold. A specific permitted issue can receive one substantive compliant correction under the retry policy.
+- Prepare the recommended action and run preflight automatically. Only submit on RETRY. Respect the shared limit of three retries, any tighter author limit and any provider stop. The first unspecified rejection gets one identical retry when eligible. Use `retry_unchanged` without a prompt correction. A specific permitted issue can receive one substantive correction. Stop on a second refusal of either kind.
 - Keep the current pilot lock intact. Do not dispatch dependent scenes while a pilot fails or needs revalidation.
 
 ### 6. Preserve records and approvals
