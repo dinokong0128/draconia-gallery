@@ -23,6 +23,8 @@ Use the approved standalone anime rendering anchor for medium and an approved ma
 
 For quiet indoor portraits, retrieve `Style_Cinematic_Anime_Benchmark_A_Quiet_Afternoon_v01.png` from the live registry as a secondary comparison alongside the existing references. Compare the facial outline, grouped hair locks and distinct shadow shapes on the robe.
 
+For indoor portraits of Pansy and seated chess scenes, use `Style_Cinematic_Anime_Benchmark_Pansys_Move_v01.png` from the live registry as a secondary style comparison. Compare the grouped bob, sharp eye contours and shadows on the robe. Keep the character sheets authoritative for both players and follow the new scene for pose and action.
+
 ## Style-specific review
 
 Compare the actual candidate to the selected benchmark(s) and approved identity references:

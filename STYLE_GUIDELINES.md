@@ -69,6 +69,10 @@ Prioritize character rendering fidelity even when the environment is richly real
 
 For a quiet, single-character indoor portrait, use the matching **A Quiet Afternoon v01** image from the current project registry as a secondary rendering comparison. Each style module identifies its own file. Keep the primary anchor and existing governing benchmarks in place. Compare the treatment of faces, hair, cloth and light without copying the subject, pose, props, setting or color cast. Keep identity and costume tied to their approved references. For other scene types, choose the closest applicable benchmark.
 
+### Seated chess scenes and Pansy portraits
+
+Use the matching **Pansy’s Move v01** portrait from the current registry as a secondary rendering comparison for indoor portraits of Pansy and seated chess scenes. For two players, check that both faces and uniforms share the selected medium. Preserve the original style anchors and governing examples. The scene brief controls expression, pose and piece placement. The portrait does not specify a game position.
+
 ## Pre-render checklist
 
 1. Lock the intended preset and version for the illustration set.

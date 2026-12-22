@@ -23,6 +23,8 @@ Resolve the approved matching painterly-anime benchmark from the current registr
 
 For quiet indoor portraits, retrieve `Style_Romantic_Painterly_Anime_Benchmark_A_Quiet_Afternoon_v01.png` from the live registry as a secondary comparison alongside the existing references. Compare fine facial lines, softly blended cheeks and individual hair strands against the more sharply shaded anime preset.
 
+For indoor portraits of Pansy and seated chess scenes, use `Style_Romantic_Painterly_Anime_Benchmark_Pansys_Move_v01.png` from the live registry as a secondary style comparison. Compare delicate facial contours, soft cheeks and textured cuffs. Keep the character sheets authoritative for both players and follow the new scene for pose and action.
+
 ## Style-specific review
 
 Compare the actual candidate to the selected benchmark(s) and approved identity references:
