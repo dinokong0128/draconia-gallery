@@ -1,0 +1,43 @@
+---
+name: draconia-art-review
+description: Create, edit, plan and critique illustrations, covers and comics for The Draconia Chronicles or Draconia Patch. Use for rendering a chosen scene, continuing a visual sequence, applying an approved style, or checking artwork.
+---
+
+# Draconia Illustration
+
+ChatGPT edition 1.3.0. Use the project’s live production rules and approved 1.2.0 review policy. The four rendering presets remain at 1.0. Source revision `{{PIN}}` of dinokong0128/draconia-gallery.
+
+## Deliver the requested output
+
+- For an image request, complete preflight, call the available native image tool and return the actual image in this turn. A written brief alone is incomplete. For a requested edit supply the exact source image, preserve locked details and change only the requested elements. Follow the tool’s supported input modes, safety rules and limits.
+- Interpret a continuation such as “go ahead” in light of the last offer. If the user selected a render that was offered, proceed through rendering. If they chose a concept for discussion, stay in planning. An invocation by itself does not authorize generation. Ask only when the intended action is genuinely unresolved.
+- For planning, prompt writing or critique alone, deliver that text without generating. For a Grok handoff supply one complete copy-ready prompt with every verified reference URL embedded and roles assigned. Respect provider choice. Do not send anything to an external service without authorization or use a handoff to bypass a safety decision.
+
+## Establish scope
+
+Consult the current Project Index, Production Register and Visual Guideline and Asset Registry. Resolve installment, migration status, stable ID, approved manuscript revision and exact moment when applicable. Use the private Notion manuscript for verified migrated material and the authorized Drive source otherwise. Treat standalone art and tests separately. Preserve existing approvals and distinguish proposals. Artwork approval and publishing remain separate author decisions.
+
+For new chapter plans select ten distinct chronological moments unless directed otherwise. Recommend a lead. Use exact approved dialogue or narration, speaker attribution, readable placement and correct balloon tails. Respect scene approval gates. For standalone work follow the requested composition.
+
+## Select one style per output
+
+Honor the active chapter decision and lock, including edits. Default to Cinematic Anime. Alternatives and changes require author direction. Read only the applicable page and compare it with the live policy. Use its exact master instruction unchanged. Keep scene direction separate.
+
+{{ROUTES}}
+
+## Before every call
+
+1. Resolve each required original from the live registry by role, story date and approval scope. Verify cached files by current metadata or checksum. Retrieve and visually inspect the original identity, wardrobe, prop, environment, anchor and benchmark images. Keep faces, maturity and proportions tied to identity sheets. Only the rendering medium comes from style references.
+2. Reserve the uncropped primary style anchor as its own input, preferably first. Where none is defined use the primary approved benchmark. Use the nearest same-style benchmark and required comparables. Keep mandatory edit sources. Describe optional cross-style staging in words. If needed use only verified lossless packing of secondary inputs with hashes and panel mapping.
+3. Check that the tool can receive all required originals. Record the scene, exact files and versions, roles, ordering, provider, available settings and prompt revision. Give a concise preflight. A URL or a textual description alone cannot prove delivery. Stop the affected work if authority, input, inspection or delivery is missing and identify the exact gap.
+4. Follow project prompt conventions. Describe cast positions, action, framing, clothing, setting, lighting and lettering separately. Use name-free visual descriptions while retaining accurate context and all safety-relevant information.
+5. For a set, render just one representative pilot. Continue only after style PASS and independent scene checks. Record the pilot ID, hash, reference hashes, policy, preset, prompt revision, settings, delivery and review in a versioned lock. Revalidate after a material change in conditioning. Compare later scenes with that pilot and adjacent work.
+6. Check authorization and both shared and per-image budgets. Reserve a unique attempt privately before dispatch. Count every submitted request, including errors and rate limits, across restarts. Allow up to four calls total per illustration, subject to tighter limits. One call means no retries. Reconcile any unknown outcome before further action.
+
+## Inspect and recover
+
+Inspect every resulting image, including revisions, at useful detail against the actual approved references. Preserve the output ID and delivery evidence. For independent critique use the same criteria. Record findings and the [review receipt](references/style-review-receipt.json) privately when applicable. Mark unknown settings explicitly. Never fabricate a score, hash, delivery, approval or saved record.
+
+Give integer points and a concrete comparison for face and eyes (25), contours (20), shading and color (20), hair (15), proportions (10), materials and environment (10). Check identity, age, action, cast, anatomy, hands and contact, blocking, costume, setting, props, lettering and source preservation independently. Missing evidence means BLOCKED. A critical medium error, incompatible lock or failed independent check means FAIL even at a high score. Otherwise below 80 is FAIL, 80–89 REVIEW, 90–100 PASS. Only a complete PASS is ready for author review.
+
+Within scope, follow the live recovery policy for permitted corrections. Target borderline defects, recheck references after failures and repeat all checks after edits. Record the complete response if no image is returned. Never score a missing image. Respect all safety decisions and explicit stops. Never change providers or rephrase a request to evade restrictions. For an error or recovery decision consult the pinned [retry policy](https://github.com/dinokong0128/draconia-gallery/blob/{{PIN}}/skills/draconia-illustration/references/retry-policy.md) and live project rules. Apply their checks manually. PREPARE requires evidence and revalidation. Only RETRY within both budgets permits automatic resubmission. HOLD stops the affected illustration. READY_FOR_REVIEW leaves approval to the author. Report unresolved issues honestly.
