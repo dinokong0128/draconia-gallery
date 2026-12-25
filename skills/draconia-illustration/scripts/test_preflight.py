@@ -14,6 +14,26 @@ class TestPreflight(unittest.TestCase):
                            required=["A"], references=[dict(id="A", role="anchor", primary=True,
                                standalone=True, verified=True, deliverable=True)])
 
+    def test_handoff(self):
+        from retry_decision import handoff_job, decide
+        sender = self.record["job"]
+        sender["attempts"].append(dict(id="old", outcome="transient"))
+        jobs = {"A": sender}
+        self.assertEqual(decide(sender)["action"], "HOLD")
+        job = handoff_job(jobs, "A", "B", authorized=True)
+        self.record["job"] = job
+        self.assertIsNone(check(self.record))
+        self.assertEqual((job["attempts"], job["max_calls"]), ([], 4))
+        job["attempts"].append(dict(id="new", outcome="transient", confirmed_no_output=True))
+        self.assertEqual(decide(job)["action"], "PREPARE")
+        self.assertIs(job, handoff_job(jobs, "A", "B", authorized=True))
+        self.assertEqual(len(job["attempts"]), 1)
+        self.assertEqual(sender["attempts"][0]["id"], "old")
+        self.assertFalse(handoff_job(jobs, "B", "C", authorized=True, max_calls=1)["retry_authorized"])
+        for target, auth in [("A", True), ("D", False), ("C", True)]:
+            with self.assertRaises(ValueError):
+                handoff_job(jobs, "A", target, authorized=auth)
+
     def test_single_attempt_allowed(self):
         self.assertIsNone(check(self.record))
         self.record["job"]["attempts"].append({"id": "used", "outcome": "transient"})

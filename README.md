@@ -1,7 +1,9 @@
 # draconia-gallery
 Image albums for the Draconia Patch fan fiction (embedded in Notion).
 
-## Illustration skills 1.3.0
+## Illustration skills 1.3.1
+
+The [handoff rules](skills/draconia-illustration/references/retry-policy.md) scope the existing 1.2.0 review checks to each receiving assignment. Rebuild both editions after changing these rules.
 
 The package version tracks distribution. The [style guide](STYLE_GUIDELINES.md) still defines all four v1.0 presets. The approved workflow, retry decisions and receipt format remain at 1.2.0. Live project sources govern references, authorization and limits.
 

@@ -10,8 +10,28 @@ UNCHANGED = "retry_unchanged"
 MAX_CALLS = 4  # Original plus three retries shared across failure types.
 
 
+def handoff_job(jobs, sender_id, assignment_id, *, authorized, max_calls=MAX_CALLS):
+    """Select a receiving job under the caller's per-scene lock. Never dispatch."""
+    if authorized is not True or not isinstance(jobs, dict):
+        raise ValueError("Check handoff authority and scene record")
+    if not (nonempty(sender_id) and nonempty(assignment_id)
+            and sender_id in jobs and sender_id != assignment_id):
+        raise ValueError("Check assignment IDs")
+    if type(max_calls) is not int or not 1 <= max_calls <= MAX_CALLS:
+        raise ValueError("Check author limit")
+    if assignment_id in jobs:
+        job = jobs[assignment_id]
+        if job.get("sender_id") != sender_id or job.get("max_calls") != max_calls:
+            raise ValueError("Reconcile assignment conflict")
+        return job
+    job = dict(sender_id=sender_id, attempts=[], max_calls=max_calls,
+               retry_authorized=max_calls > 1)
+    jobs[assignment_id] = job
+    return job
+
+
 def decide(job):
-    """Use the complete private attempt history. Only RETRY permits another call."""
+    """Use the current assignment’s complete private attempt history. Only RETRY permits another call."""
     def result(action, reason):
         return {"action": action, "reason": reason}
 

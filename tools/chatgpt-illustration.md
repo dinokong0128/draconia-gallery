@@ -5,7 +5,7 @@ description: Create, edit, plan and critique illustrations, covers and comics fo
 
 # Draconia Illustration
 
-ChatGPT edition 1.3.0. Use the project’s live production rules and approved 1.2.0 review policy. The four rendering presets remain at 1.0. Source revision `{{PIN}}` of dinokong0128/draconia-gallery.
+ChatGPT edition 1.3.1. Use the project’s live production rules and approved 1.2.0 review policy. The four rendering presets remain at 1.0. Source revision `{{PIN}}` of dinokong0128/draconia-gallery.
 
 ## Deliver the requested output
 
@@ -32,7 +32,7 @@ Honor the active chapter decision and lock, including edits. Default to Cinemati
 3. Check that the tool can receive all required originals. Record the scene, exact files and versions, roles, ordering, provider, available settings and prompt revision. Give a concise preflight. A URL or a textual description alone cannot prove delivery. Stop the affected work if authority, input, inspection or delivery is missing and identify the exact gap.
 4. Follow project prompt conventions. Describe cast positions, action, framing, clothing, setting, lighting and lettering separately. Use name-free visual descriptions while retaining accurate context and all safety-relevant information.
 5. For a set, render just one representative pilot. Continue only after style PASS and independent scene checks. Record the pilot ID, hash, reference hashes, policy, preset, prompt revision, settings, delivery and review in a versioned lock. Revalidate after a material change in conditioning. Compare later scenes with that pilot and adjacent work.
-6. Check authorization and both shared and per-image budgets. Reserve a unique attempt privately before dispatch. Count every submitted request, including errors and rate limits, across restarts. Allow up to four calls total per illustration, subject to tighter limits. One call means no retries. Reconcile any unknown outcome before further action.
+6. Check authorization and both shared and per-image budgets. Reserve a unique attempt privately before dispatch. Count every submitted request, including errors and rate limits, across restarts. Allow up to four calls per image assignment, subject to tighter limits. One call means no retries. Reconcile any unknown outcome before further action.
 
 ## Inspect and recover
 
@@ -42,4 +42,8 @@ Use the receipt field types exactly. Set `mode` to `standalone` (including a sin
 
 Give integer points and a concrete comparison for face and eyes (25), contours (20), shading and color (20), hair (15), proportions (10), materials and environment (10). Check identity, age, action, cast, anatomy, hands and contact, blocking, costume, setting, props, lettering and source preservation independently. Missing evidence means BLOCKED. A critical medium error, incompatible lock or failed independent check means FAIL even at a high score. Otherwise below 80 is FAIL, 80–89 REVIEW, 90–100 PASS. Only a complete PASS is ready for author review.
 
-Within scope, follow the live recovery policy for permitted corrections. Target borderline defects, recheck references after failures and repeat all checks after edits. Record the complete response if no image is returned. Never score a missing image. Respect all safety decisions and explicit stops. Never change providers or rephrase a request to evade restrictions. For an error or recovery decision consult the pinned [retry policy](https://github.com/dinokong0128/draconia-gallery/blob/{{PIN}}/skills/draconia-illustration/references/retry-policy.md) and live project rules. Apply their checks manually. PREPARE requires evidence and revalidation. Only RETRY within both budgets permits automatic resubmission. HOLD stops the affected illustration. READY_FOR_REVIEW leaves approval to the author. Report unresolved issues honestly.
+Within scope, follow the live recovery policy for permitted corrections. Target borderline defects, recheck references after failures and repeat all checks after edits. Record the complete response if no image is returned. Never score a missing image. Respect all safety decisions and explicit stops. Never change providers or rephrase a request to evade restrictions. For an error or recovery decision consult the pinned [retry policy](https://github.com/dinokong0128/draconia-gallery/blob/{{PIN}}/skills/draconia-illustration/references/retry-policy.md) and live project rules. Apply their checks manually. PREPARE requires evidence and revalidation. Only RETRY within both budgets permits automatic resubmission. HOLD stops the current assignment.
+
+Treat an authorized cross-model handoff as a new assignment per image. Tell the recipient to start at 0 of 4 calls (one initial call and up to three retries unless the author sets a tighter limit). Set aside earlier attempts and HOLD decisions when deciding how to proceed. Keep them linked in the same private scene record. Preserve approved inputs, scope, explicit stops and shared limits. Recheck provider requirements independently. Never transfer work to evade a restriction. Reuse the receiving assignment ID on duplicate messages, restarts and prompt changes. Use “Handoff pending” before sending and “Handed off to [recipient]” once sent. A transfer never puts the image on hold.
+
+ READY_FOR_REVIEW leaves approval to the author. Report unresolved issues honestly.
