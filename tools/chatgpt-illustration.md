@@ -5,7 +5,7 @@ description: Create, edit, plan and critique illustrations, covers and comics fo
 
 # Draconia Illustration
 
-ChatGPT edition 1.3.1. Use the project’s live production rules and approved 1.2.0 review policy. The four rendering presets remain at 1.0. Source revision `{{PIN}}` of dinokong0128/draconia-gallery.
+ChatGPT edition 1.3.2. Use the project’s live production rules and approved 1.2.0 review policy. The four rendering presets remain at 1.0. Source revision `{{PIN}}` of dinokong0128/draconia-gallery.
 
 ## Deliver the requested output
 
@@ -15,7 +15,7 @@ ChatGPT edition 1.3.1. Use the project’s live production rules and approved 1.
 
 ## Establish scope
 
-Consult the current Project Index, Production Register and Visual Guideline and Asset Registry. Resolve installment, migration status, stable ID, approved manuscript revision and exact moment when applicable. Use the private Notion manuscript for verified migrated material and the authorized Drive source otherwise. Treat standalone art and tests separately. Preserve existing approvals and distinguish proposals. Artwork approval and publishing remain separate author decisions.
+Consult the current Project Index, Production Register and private Notion Visual Asset Registry linked in the Project Index. Use Notion for scope and versions, Drive for original files and the pinned GitHub package for workflow. Replace obsolete guide links immediately. Resolve installment, migration status, stable ID, approved manuscript revision and exact moment when applicable. Use the private Notion manuscript for verified migrated material and the authorized Drive source otherwise. Treat standalone art and tests separately. Preserve existing approvals and distinguish proposals. Artwork approval and publishing remain separate author decisions.
 
 For new chapter plans select ten distinct chronological moments unless directed otherwise. Recommend a lead. Use exact approved dialogue or narration, speaker attribution, readable placement and correct balloon tails. Respect scene approval gates. For standalone work follow the requested composition.
 

@@ -5,9 +5,9 @@ description: Plan, brief, render, revise or review Draconia Chronicles and Draco
 
 # Draconia illustration
 
-Package 1.3.1. Use policy and receipts 1.2.0. Pin all reads, scripts and records to one reviewed repository commit. For remote use fetch the paths relative to this file at that SHA. Never mix revisions. Read each applicable section once per context.
+Package 1.3.2. Use policy and receipts 1.2.0. Pin all reads, scripts and records to one reviewed repository commit. For remote use fetch the paths relative to this file at that SHA. Never mix revisions. Read each applicable section once per context.
 
-Check the live Project Index and Visual Guideline, current author scope, stable installment ID, migration status, approved manuscript revision, scene and prior artwork as applicable. Resolve conflicts or missing authorities before affected work. Keep proposals separate. Store evidence in existing private production records. Never change approvals, promote benchmarks, publish or infer dispatch authority.
+Check the live Project Index and its private Notion Visual Asset Registry, current author scope, stable installment ID, migration status, approved manuscript revision, scene and prior artwork as applicable. Resolve conflicts or missing authorities before affected work. Keep proposals separate. Store evidence in existing private production records. Never change approvals, promote benchmarks, publish or infer dispatch authority.
 
 ## Plan and select
 

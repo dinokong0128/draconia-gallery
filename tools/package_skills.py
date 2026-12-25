@@ -9,7 +9,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.3.1"
+VERSION = "1.3.2"
 POLICY = "1.2.0"
 PARENT = "draconia-illustration"
 STYLES = ("cinematic-anime", "romantic-painterly-anime", "classical-fantasy",
