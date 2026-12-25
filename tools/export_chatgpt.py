@@ -11,9 +11,9 @@ import re
 import hashlib
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "7d60dfb0cf76b384bf16e392dc679869db36ed01"
+PIN = "25eeb163694770207ae5279c0ea8fc727b63230e"
 ENTRY = "draconia-art-review"
-# Fingerprint of the four approved style pages and the 1.2.0 receipt from PIN.
+# Fingerprint of the four approved style pages and the 1.2.0 receipt from the policy source.
 # Update both together only after reviewing a new policy source.
 REFERENCE_HASH = "eb6991f7748a214ad27bc1607276b44076ae6c3dbfd7df567f1f901b14dc9438"
 
