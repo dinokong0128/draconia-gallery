@@ -9,13 +9,13 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.3.2"
+VERSION = "1.3.3"
 POLICY = "1.2.0"
 PARENT = "draconia-illustration"
 STYLES = ("cinematic-anime", "romantic-painterly-anime", "classical-fantasy",
           "romantic-fantasy-realism")
 MODULES = tuple("draconia-" + s for s in STYLES)
-SHARED = ("references/preflight.md", "references/review.md",
+SHARED = ("references/prompt-rules.md", "references/preflight.md", "references/review.md",
           "references/retry-policy.md", "references/style-compliance-checklist.md",
           "references/style-consistency-protocol.md", "references/style-review-receipt.json",
           "scripts/check_preflight.py", "scripts/validate_style_receipt.py", "scripts/retry_decision.py")

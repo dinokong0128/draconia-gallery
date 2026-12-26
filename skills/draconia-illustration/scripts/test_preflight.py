@@ -1,5 +1,5 @@
 import unittest
-from check_preflight import check
+from check_preflight import check, review_digest
 from test_validate_style_receipt import receipt
 
 
@@ -13,6 +13,42 @@ class TestPreflight(unittest.TestCase):
                            lock=dict(revision="a", compatible=True, pilot=pilot),
                            required=["A"], references=[dict(id="A", role="anchor", primary=True,
                                standalone=True, verified=True, deliverable=True)])
+
+        self.record["prompt_review"] = dict(before_drafting=True, before_sending=True,
+                                            character_names=["Rowan"])
+        self.compose("Two friends look out of the window.")
+
+    def compose(self, text):
+        self.record["prompt"] = text
+        self.record["prompt_review"]["sha256"] = review_digest(self.record)
+
+    def test_age_forms_and_context(self):
+        for form in ("sixteen-year-old", "16 year old", "14–15", "aged fifteen",
+                     "age: 16", "sixteen‑year‑old", "16yo", "fourteen to fifteen years old"):
+            self.compose("Two school friends, " + form + ".")
+            self.assertIn("age", check(self.record), form)
+        self.record["prompt_review"]["age_review"] = "Required context verified against brief"
+        self.assertIsNone(check(self.record))
+
+    def test_name_and_lettering(self):
+        self.compose("Show ROWAN in the doorway.")
+        self.assertIn("names", check(self.record))
+        self.compose('Letter exactly “Rowan!”')
+        self.record["prompt_review"]["name_review"] = "Verbatim approved lettering"
+        self.assertIsNone(check(self.record))
+
+    def test_every_mode_and_changed_request(self):
+        self.compose("December 1996. Two friends, 16:9, twelve guests.")
+        for mode in ("batch", "standalone", "pilot"):
+            r = dict(self.record, mode=mode)
+            self.assertIsNone(check(r))
+            for key in ("before_drafting", "before_sending"):
+                bad = dict(r, prompt_review=dict(r["prompt_review"], **{key: False}))
+                self.assertIsNotNone(check(bad))
+            for bad in (dict(r, prompt="Revised"), dict(r, prompt_review=None),
+                        dict(r, references=r["references"]+[dict(id="B", role="prop",
+                             verified=True, deliverable=True)])):
+                self.assertIsNotNone(check(bad))
 
     def test_handoff(self):
         from retry_decision import handoff_job, decide

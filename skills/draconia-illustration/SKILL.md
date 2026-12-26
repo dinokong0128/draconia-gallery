@@ -5,7 +5,9 @@ description: Plan, brief, render, revise or review Draconia Chronicles and Draco
 
 # Draconia illustration
 
-Package 1.3.2. Use policy and receipts 1.2.0. Pin all reads, scripts and records to one reviewed repository commit. For remote use fetch the paths relative to this file at that SHA. Never mix revisions. Read each applicable section once per context.
+Package 1.3.3. Use policy and receipts 1.2.0. Pin all reads, scripts and records to one reviewed repository commit. For remote use fetch the paths relative to this file at that SHA. Never mix revisions. Read each applicable section once per context.
+
+Use this installed edition for routine work when its version and package revision match the Project Index. Read the bundled rules, selected preset and any needed recovery files locally. Consult GitHub for maintenance or to recover a missing, stale or unverifiable package. Never mix revisions.
 
 Check the live Project Index and its private Notion Visual Asset Registry, current author scope, stable installment ID, migration status, approved manuscript revision, scene and prior artwork as applicable. Resolve conflicts or missing authorities before affected work. Keep proposals separate. Store evidence in existing private production records. Never change approvals, promote benchmarks, publish or infer dispatch authority.
 
@@ -24,6 +26,7 @@ Honor scoped approvals and existing locks across revisions. Default to Cinematic
 
 ## Load by task
 
+- For every prompt use the [prompt rules](references/prompt-rules.md) before drafting and again on the final request.
 - Before assembling inputs, briefing, dispatching or checking input fidelity, apply [preflight](references/preflight.md). Repeat checks for every submission.
 - For every result or candidate review apply [review](references/review.md). For recovery or any unclear outcome read the [retry rules](references/retry-policy.md) before acting.
 - For separately authorized calibration, exceptional cases or manual execution without Python, also consult the full [protocol](references/style-consistency-protocol.md), [checklist](references/style-compliance-checklist.md) and retry rules. Never skip checks because tooling is unavailable.

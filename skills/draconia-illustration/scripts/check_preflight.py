@@ -1,10 +1,50 @@
 """Check declared inputs before dispatch. Never authorizes or performs a call."""
+import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 
 from retry_decision import decide
 from validate_style_receipt import PRESETS, hex_id, nonempty, validate
+
+
+# Flag for human review only. Never alter the request or infer safety from wording.
+_NUMBER = (r"(?:\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|"
+           r"thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
+           r"(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)"
+           r"(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?)")
+_AGE = re.compile(
+    rf"\b(?:ages?|aged|age of)[: ]+{_NUMBER}\b|"
+    rf"\b{_NUMBER}(?:\s*(?:-|to)\s*{_NUMBER})?[ -]*(?:years?[ -]+old|y/?o)\b|"
+    r"\b\d{1,2}\s*-\s*\d{1,2}\b", re.I)
+
+
+def review_digest(record):
+    """Bind the review to the final prompt, preset and ordered reference declarations."""
+    values = [record[k] for k in ("prompt", "preset", "references")]
+    raw = json.dumps(values, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def check_prompt(record):
+    prompt, review = record.get("prompt"), record.get("prompt_review")
+    if not nonempty(prompt) or not isinstance(review, dict):
+        return "Missing exact prompt or prompt review"
+    if review.get("before_drafting") is not True or review.get("before_sending") is not True:
+        return "Complete both prompt reviews"
+    names = review.get("character_names")
+    if not isinstance(names, list) or not all(map(nonempty, names)):
+        return "Supply the applicable character names for review"
+    if review.get("sha256") != review_digest(record):
+        return "Recheck the exact prompt, preset and ordered references"
+    folded = re.sub(r"[‐‑‒–—−]", "-", prompt)
+    if _AGE.search(folded) and not nonempty(review.get("age_review")):
+        return "Review possible explicit age and record any necessary context or false positive"
+    if any(re.search(r"(?<!\w)" + re.escape(n.strip()) + r"(?!\w)", prompt, re.I)
+           for n in names) and not nonempty(review.get("name_review")):
+        return "Review character names in directions and verify any exact lettering"
+    return None
 
 
 def check(record):
@@ -77,7 +117,7 @@ def check(record):
             primaries += 1
     if primaries != 1 or not set(required) <= ids:
         return "Missing required input or unique primary"
-    return None
+    return check_prompt(record)
 
 
 if __name__ == "__main__":

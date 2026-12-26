@@ -22,12 +22,12 @@ def measure(data, baseline):
         old = sum(len(baseline(k)) for k in common)
         base = old + len(baseline(prefix + template))
         gates = sum(len(parent[k]) for k in
-                    ("references/preflight.md", "references/review.md", template))
+                    ("references/preflight.md", "references/prompt-rules.md", "references/review.md", template))
         _, block = section(data["STYLE_GUIDELINES.md"], slug)
         remote = len(data[prefix + "SKILL.md"]) + len(data[module]) + len(block) + gates
         router = len(parent["SKILL.md"]) + len(parent[f"references/{slug}.md"]) + gates
         direct = len(packages[name]["SKILL.md"]) + gates
-        chat_size = sum(len(chat[k]) for k in ("SKILL.md", f"references/{slug}.md", template))
+        chat_size = sum(len(chat[k]) for k in ("SKILL.md", f"references/{slug}.md", "references/prompt-rules.md", template))
         print(slug, old, base, remote, router, direct, chat_size,
               f"{100*(1-router/base):.1f}%", f"{100*(1-chat_size/base):.1f}%")
 

@@ -14,7 +14,7 @@ This file contains rendering instructions and style-consistency rules. It is not
 - Default to **Cinematic Anime**. Select another preset only on explicit author direction.
 - Record the exact preset name and version before rendering an installment or illustration set. Keep that preset consistent across the sequence, including revisions, unless the author explicitly changes it.
 - Apply one consistent rendering medium to all characters in a scene. Do not switch styles because of mood, cast size, framing, setting, renderer, or the rendering medium of a character-reference sheet.
-- Reuse the selected preset's master rendering instruction unchanged. Add scene-specific composition, action, setting, lighting, clothing, and lettering instructions separately.
+- Apply the [prompt rules](skills/draconia-illustration/references/prompt-rules.md) to every illustration using the installed edition.
 - Changes to a master rendering instruction or its governing benchmark set require a new preset version and author approval.
 
 ## Approved rendering presets

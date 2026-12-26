@@ -1,7 +1,7 @@
 """Export the text-only ChatGPT edition from the pinned Draconia gallery.
 
 Run python3 tools/export_chatgpt.py DESTINATION from the gallery source tree.
-No Git history, credentials or network access are required. DESTINATION is an existing skill directory or an empty
+For source archives pass --commit with the reviewed revision. No network access required. DESTINATION is an existing skill directory or an empty
 output directory. Rebuild only the managed Markdown and receipt files.
 """
 import argparse
@@ -9,8 +9,10 @@ import json
 from pathlib import Path
 import re
 import hashlib
+import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
+# Historical style and receipt baseline only. Never use this as the package revision.
 PIN = "25eeb163694770207ae5279c0ea8fc727b63230e"
 ENTRY = "draconia-art-review"
 # Fingerprint of the four approved style pages and the 1.2.0 receipt from the policy source.
@@ -22,7 +24,18 @@ def source(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def build(read=source):
+def package_commit(explicit=None):
+    if (ROOT / ".git").exists():
+        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        if explicit and explicit != head:
+            raise ValueError("Checkout does not match package revision")
+        return head
+    if not re.fullmatch("[0-9a-f]{40}", explicit or ""):
+        raise ValueError("Supply --commit with the reviewed source archive revision")
+    return explicit
+
+
+def build(read=source, commit=None):
     guide = read("STYLE_GUIDELINES.md")
     items = re.findall(r"^### (.*?) — `([a-z-]+)@1.0`\n\n(.*?)\n\n"
                        r"\*\*Master rendering instruction:\*\*\n\n(> .+)$", guide, re.M)
@@ -48,7 +61,10 @@ def build(read=source):
         raise ValueError("Check receipt version")
     if hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest() != REFERENCE_HASH:
         raise ValueError("Style or receipt drift from approved revision " + PIN)
-    template = Path(__file__).with_name("chatgpt-illustration.md").read_text(encoding="utf-8")
+    for name in ("prompt-rules", "retry-policy", "style-consistency-protocol"):
+        ref = "references/" + name + ".md"
+        files[ref] = read("skills/draconia-illustration/" + ref)
+    template = source("tools/chatgpt-illustration.md").replace("{{PACKAGE_COMMIT}}", package_commit(commit))
     files["SKILL.md"] = template.replace("{{PIN}}", PIN).replace("{{ROUTES}}", "\n".join(routes))
     if "{{" in files["SKILL.md"] or f"name: {ENTRY}\n" not in files["SKILL.md"]:
         raise ValueError("Check template")
@@ -81,9 +97,16 @@ def verify(files, dest):
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("destination", type=Path)
+    cli.add_argument("--commit", help="Reviewed package revision (required for source archives)")
     cli.add_argument("--check", action="store_true", help="Check without writing")
     args = cli.parse_args()
-    contents = build()
+    if (ROOT / ".git").exists():
+        status = subprocess.check_output(
+            ["git", "status", "--porcelain", "--", "skills", "STYLE_GUIDELINES.md", "tools"],
+            cwd=ROOT, text=True)
+        if status:
+            raise ValueError("Export from a clean, reviewed checkout")
+    contents = build(commit=args.commit)
     if not args.check:
         write(contents, args.destination)
     verify(contents, args.destination)

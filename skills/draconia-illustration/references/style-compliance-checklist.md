@@ -4,6 +4,7 @@ Use once per candidate, including cover, correction, conversion and retry. Read 
 
 ## Preflight
 
+- [ ] Both [prompt reviews](prompt-rules.md) completed against the final request.
 - [ ] Exact scope, approved scene/manuscript revision where applicable, preset/version, policy commit, and generation authorization resolved.
 - [ ] Required original identity/costume/props/environment and canonical style refs retrieved, checked against live approval scope and inspected.
 - [ ] Primary style anchor standalone; nearest same-preset benchmark used; reference roles, ordered delivery, any board mapping/hashes and unavoidable cross-preset risk documented.
