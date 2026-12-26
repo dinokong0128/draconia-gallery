@@ -16,12 +16,53 @@ def nonempty(value):
 def hex_id(value, length):
     return isinstance(value, str) and re.fullmatch(r"[a-fA-F0-9]{%d}" % length, value) is not None
 
+def hand_result(receipt):
+    """Check recorded observations, independent of the score and intended pose."""
+    review = receipt.get("hand_qa")
+    if (not isinstance(review, dict) or review.get("separate_pass") is not True
+            or review.get("candidate_sha256") != receipt.get("candidate_sha256")
+            or not nonempty(review.get("scan"))):
+        return "BLOCKED"
+    figures = review.get("figures")
+    count = review.get("figure_count")
+    if type(count) is not int or not isinstance(figures, list) or count != len(figures):
+        return "BLOCKED"
+    statuses = [review.get("status")]
+    seen = set()
+    for figure in figures:
+        if not isinstance(figure, dict) or not nonempty(figure.get("id")):
+            return "BLOCKED"
+        identity = figure["id"].strip().casefold()
+        if identity in seen:
+            return "BLOCKED"
+        seen.add(identity)
+        for side in ("left", "right"):
+            item = figure.get(side)
+            if not isinstance(item, dict):
+                return "BLOCKED"
+            statuses.append(item.get("status"))
+            observed = item.get("observed")
+            if observed == "HIDDEN":
+                if not nonempty(item.get("reason")):
+                    return "BLOCKED"
+                continue
+            if (observed not in ("LEFT", "RIGHT") or item.get("enlarged") is not True
+                    or not all(nonempty(item.get(k)) for k in
+                               ("arm", "orientation", "digits", "contact"))):
+                return "BLOCKED"
+            if observed != side.upper():
+                statuses.append("FAIL")
+    if any(s not in ("PASS", "FAIL") for s in statuses):
+        return "BLOCKED"
+    return "FAIL" if "FAIL" in statuses else "PASS"
+
+
 def validate(r):
     errors = []
     if not isinstance(r, dict):
         return ["Receipt must be a JSON object."]
-    if r.get("policy_version") != "1.2.0":
-        errors.append("Expected policy_version 1.2.0. For historical receipts use the validator from the recorded commit.")
+    if r.get("policy_version") != "1.3.0":
+        errors.append("Expected policy_version 1.3.0. For historical receipts use the validator from the recorded commit.")
     if not nonempty(r.get("preset")) or r["preset"] not in PRESETS:
         errors.append("Missing or unrecognized unchanged preset ID.")
     if r.get("mode") not in ("standalone", "pilot", "batch"):
@@ -49,6 +90,11 @@ def validate(r):
     qa = r.get("independent_qa")
     if qa not in ("PASS", "FAIL", "NOT_REVIEWED"):
         errors.append("Independent QA must be PASS, FAIL or NOT_REVIEWED.")
+    hands = hand_result(r)
+    if hands == "FAIL" and qa != "FAIL":
+        errors.append("Hand anatomy failed. Mark independent QA FAIL.")
+    if hands == "BLOCKED" and qa == "PASS":
+        errors.append("Hand review missing, stale or ambiguous. Reinspect this image.")
     dimensions = r.get("dimensions")
     scores = []
     if not isinstance(dimensions, dict) or set(dimensions) != set(MAXIMA):
@@ -65,7 +111,7 @@ def validate(r):
             elif score is not None:
                 errors.append("Invalid or unsupported score: " + key)
     complete = len(scores) == len(MAXIMA)
-    evidence_ok = delivery_ok and compared and inspected and complete and qa != "NOT_REVIEWED"
+    evidence_ok = hands != "BLOCKED" and delivery_ok and compared and inspected and complete and qa != "NOT_REVIEWED"
     if complete:
         total = sum(scores)
         if type(r.get("total")) is not int or r["total"] != total:

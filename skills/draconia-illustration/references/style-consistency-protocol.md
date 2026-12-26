@@ -1,6 +1,6 @@
-# Style consistency protocol — workflow 1.2.0
+# Style consistency protocol — workflow 1.3.0
 
-Scope: shared across the four unchanged presets. Workflow 1.2.0 was approved on 22 December 2026. Live project policy remains authoritative. No new creator approval gate, change to approved artwork, or automatic benchmark promotion.
+Scope: shared across the four unchanged presets. Workflow 1.3.0 was approved on 26 December 2026. Live project policy remains authoritative. No new creator approval gate, change to approved artwork, or automatic benchmark promotion.
 
 ## 1. Freeze the render inputs
 
@@ -42,7 +42,7 @@ Use these review distinctions with the unchanged master instruction and actual c
 
 ## 4. Candidate receipt
 
-Record scope and scene, version/commit, actual input evidence, required references compared, exact output ID/hash, lock revision, observed score components, critical failures, independent QA, disposition, correction and next revision as applicable. Use the [receipt template](style-review-receipt.json) as a portable starting point; fill in evidence from actual review, not hypothetical examples. Run `python3 skills/draconia-illustration/scripts/validate_style_receipt.py RECEIPT.json` from the pinned repository checkout when Python is available; if unavailable, perform the same checks manually. The validator checks declared evidence, score arithmetic and disposition, not actual image fidelity; it cannot replace visual review or author approval. Keep private record content outside the public repository. Write new receipts with `policy_version` set to `1.2.0`. Keep historical records unchanged and replay them with the validator from their recorded commit.
+Record scope and scene, version/commit, actual input evidence, required references compared, exact output ID/hash, lock revision, observed score components, critical failures, independent QA, disposition, correction and next revision as applicable. Complete the separate [hand review](hand-review.md) on this output before disposition. Use the [receipt template](style-review-receipt.json) as a portable starting point; fill in evidence from actual review, not hypothetical examples. Run `python3 skills/draconia-illustration/scripts/validate_style_receipt.py RECEIPT.json` from the pinned repository checkout when Python is available; if unavailable, perform the same checks manually. The validator checks declared evidence, score arithmetic and disposition, not actual image fidelity; it cannot replace visual review or author approval. Keep private record content outside the public repository. Write new receipts with `policy_version` set to `1.3.0`. Keep historical records unchanged and replay them with the validator from their recorded commit.
 
 ## 5. Regression calibration when separately authorized
 

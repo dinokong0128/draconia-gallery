@@ -5,7 +5,7 @@ description: Plan, brief, render, revise or review Draconia Chronicles and Draco
 
 # Draconia illustration
 
-Package 1.3.3. Use policy and receipts 1.2.0. Pin all reads, scripts and records to one reviewed repository commit. For remote use fetch the paths relative to this file at that SHA. Never mix revisions. Read each applicable section once per context.
+Package 1.3.4. Use policy and receipts 1.3.0. Pin all reads, scripts and records to one reviewed repository commit. For remote use fetch the paths relative to this file at that SHA. Never mix revisions. Read each applicable section once per context.
 
 Use this installed edition for routine work when its version and package revision match the Project Index. Read the bundled rules, selected preset and any needed recovery files locally. Consult GitHub for maintenance or to recover a missing, stale or unverifiable package. Never mix revisions.
 

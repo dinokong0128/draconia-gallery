@@ -12,12 +12,12 @@ import hashlib
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-# Historical style and receipt baseline only. Never use this as the package revision.
+# Historical style baseline only. Never use this as the package revision.
 PIN = "25eeb163694770207ae5279c0ea8fc727b63230e"
 ENTRY = "draconia-art-review"
-# Fingerprint of the four approved style pages and the 1.2.0 receipt from the policy source.
+# Fingerprint of the four approved style pages and the 1.3.0 receipt from the policy source.
 # Update both together only after reviewing a new policy source.
-REFERENCE_HASH = "eb6991f7748a214ad27bc1607276b44076ae6c3dbfd7df567f1f901b14dc9438"
+REFERENCE_HASH = "34759761fecf8b4d895391816061573aa7a57c8ed38b95f42a2150a9baebb3a9"
 
 
 def source(path):
@@ -57,11 +57,11 @@ def build(read=source, commit=None):
         routes.append(f"- [{title}]({ref})")
     receipt = "references/style-review-receipt.json"
     files[receipt] = read("skills/draconia-illustration/" + receipt)
-    if json.loads(files[receipt])["policy_version"] != "1.2.0":
+    if json.loads(files[receipt])["policy_version"] != "1.3.0":
         raise ValueError("Check receipt version")
     if hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest() != REFERENCE_HASH:
-        raise ValueError("Style or receipt drift from approved revision " + PIN)
-    for name in ("prompt-rules", "retry-policy", "style-consistency-protocol"):
+        raise ValueError("Style or receipt drift from the reviewed export fingerprint")
+    for name in ("hand-review", "prompt-rules", "retry-policy", "style-consistency-protocol"):
         ref = "references/" + name + ".md"
         files[ref] = read("skills/draconia-illustration/" + ref)
     template = source("tools/chatgpt-illustration.md").replace("{{PACKAGE_COMMIT}}", package_commit(commit))

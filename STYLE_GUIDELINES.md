@@ -3,9 +3,9 @@
 Public, portable rendering guide for the Draconia Patch illustration series.
 
 **Catalogue:** four approved v1.0 presets (14 December 2026).  
-**Guide snapshot:** 22 December 2026.
+**Guide snapshot:** 26 December 2026.
 
-**Workflow policy:** 1.2.0 — approved 22 December 2026. The frozen 1.0.0 baseline is commit `38ad34e861743be70ffdb5eb4469a018a5191cf6`. All four preset definitions remain at v1.0.
+**Workflow policy:** 1.3.0 — approved 26 December 2026. The frozen 1.0.0 baseline is commit `38ad34e861743be70ffdb5eb4469a018a5191cf6`. All four preset definitions remain at v1.0.
 
 This file contains rendering instructions and style-consistency rules. It is not an asset registry, manuscript, approval record, or release authorization. The project's current approved visual references and scoped creative decisions remain authoritative for character identity, costumes, settings, and story continuity.
 
@@ -107,15 +107,15 @@ Flag style leakage or drift and correct it before recommending a candidate. An a
 
 The style check is part of ordinary internal artwork review; it does not create a separate author approval gate or replace explicit approval of the exact final artwork.
 
-## Style consistency safeguards (workflow 1.2.0)
+## Style consistency safeguards (workflow 1.3.0)
 
-Apply these safeguards across all four presets. The live project rules govern scope, approvals and any tighter attempt limits. Record the exact repository commit and use receipt version `1.2.0`.
+Apply these safeguards across all four presets. The live project rules govern scope, approvals and any tighter attempt limits. Record the exact repository commit and use receipt version `1.3.0`.
 
 1. Reserve a dedicated standalone primary rendering anchor attachment; if no dedicated anchor is defined, use the approved primary benchmark. Prefer it first and never tile it into an identity or environment board. Keep required style, identity, costume, and setting inputs; pack non-anchor inputs only with verified mapping and delivery. No implied numeric weights.
 2. Use the nearest authorized **same-preset** benchmark. Avoid optional cross-preset illustration references for independent generation: describe their required staging in words instead. If a source image is mandatory (including direct conversion/correction), explicitly assign its staging-only role, preserve it, and check for medium leakage; do not omit required references.
 3. Before bulk generation, produce one representative pilot and require an internal style PASS plus all ordinary scene/identity checks. Pin the pilot hash, style/policy versions, provider, governing settings and references, then gate the remaining scenes against that lock. Material changes require pilot revalidation. Standalone work uses the same candidate checks, without a bulk lock.
 4. Assess actual medium independently of identity or composition. Compare character face/contours/shading/hair/materials at useful detail against the canonical anchor, nearest benchmark, locked pilot and adjacent same-preset work. Use the selected subskill's distinguishing criteria against adjacent presets. Record evidence and dispositions; a beautiful but wrong-medium image is not a PASS.
-5. Use the shared [style consistency protocol](skills/draconia-illustration/references/style-consistency-protocol.md) and [compliance checklist](skills/draconia-illustration/references/style-compliance-checklist.md) for preflight, scored review, pilot lock and versioned provenance. A visual reviewer supplies the assessment; mechanical validation never certifies visual fidelity.
+5. Use the shared [style consistency protocol](skills/draconia-illustration/references/style-consistency-protocol.md) and [compliance checklist](skills/draconia-illustration/references/style-compliance-checklist.md) for preflight, scored review, pilot lock and versioned provenance. After composition review, perform the [hand review](skills/draconia-illustration/references/hand-review.md) for every image and revision. A visual reviewer supplies the assessment; mechanical validation never certifies visual fidelity.
 6. Treat test outputs as supplemental calibration evidence only, not canonical benchmarks or approved production assets. Keep production records and private refs in the authorized workspace.
 7. Treat an authorized cross-model handoff as a new assignment per image. Tell the recipient to start at 0 of 4 calls (one initial call and up to three retries unless the author sets a tighter limit). Set aside earlier attempts and HOLD decisions when deciding how to proceed. Keep them linked in the same private scene record. Preserve approved inputs, scope, explicit stops and shared limits. Recheck provider requirements independently. Never transfer work to evade a restriction. Reuse the receiving assignment ID on duplicate messages, restarts and prompt changes. Use “Handoff pending” before sending and “Handed off to [recipient]” once sent. A transfer never puts the image on hold. Apply the [shared retry policy](skills/draconia-illustration/references/retry-policy.md). Within the authorized budget of up to three retries per illustration, the first unspecified rejection gets one identical resubmission after compliance and no-output checks. A specific refusal requires a permitted substantive correction. Stop on a second refusal of either kind. A single-attempt instruction disables retries. Count each submission against both the illustration limit and any shared limit.
 

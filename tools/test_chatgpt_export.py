@@ -47,7 +47,7 @@ class ChatGPTExport(unittest.TestCase):
         self.assertEqual(json.loads(self.files[receipt])["policy_version"], packages.POLICY)
 
     def test_same_installed_prompt_and_retry_rules(self):
-        for name in ("prompt-rules", "retry-policy", "style-consistency-protocol"):
+        for name in ("hand-review", "prompt-rules", "retry-policy", "style-consistency-protocol"):
             rel = "references/" + name + ".md"
             self.assertEqual(self.files[rel], chat.source("skills/draconia-illustration/" + rel))
         with self.assertRaises(ValueError):

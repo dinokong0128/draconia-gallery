@@ -1,4 +1,4 @@
-# Style compliance checklist — workflow 1.2.0
+# Style compliance checklist — workflow 1.3.0
 
 Use once per candidate, including cover, correction, conversion and retry. Read [style-consistency-protocol.md](style-consistency-protocol.md) and the selected module. Apply only under the workflow's authorized scope. Compare actual images, not labels, prompt claims or thumbnails alone.
 
@@ -20,6 +20,7 @@ Use once per candidate, including cover, correction, conversion and retry. Read 
 - [ ] Environment/material treatment: target medium, without judging style by lighting, palette or magical effects alone.
 - [ ] Compare against standalone anchor, matching benchmark, locked pilot, adjacent images (where applicable) and nearest preset boundary. Record the specific comparison and score per protocol.
 - [ ] Scene, cast count, blocking, action, expression, scale, wardrobe, scenery, props, anatomy, hands and contact are independently correct.
+- [ ] Complete a separate [hand review](hand-review.md) against this exact image, including after any edit.
 - [ ] Lettering if applicable: exact wording, correct speaker, readable placement and no unintended labels. For edits compare locked source details.
 
 ## If generation returns no image

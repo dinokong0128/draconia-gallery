@@ -1,4 +1,4 @@
-# Automatic correction and retry workflow 1.2.0
+# Automatic correction and retry workflow 1.3.0
 
 Apply this policy within authorized scope. The agent operating the renderer runs the loop. The local helper checks the declared history and decisions. It has no provider credentials, network calls or image scoring model.
 

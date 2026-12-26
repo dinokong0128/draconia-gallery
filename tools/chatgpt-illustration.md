@@ -5,7 +5,7 @@ description: Create, edit, plan and critique illustrations, covers and comics fo
 
 # Draconia Illustration
 
-ChatGPT edition 1.3.3. Use the project’s live production rules and approved 1.2.0 review policy. The four rendering presets remain at 1.0. Package revision `{{PACKAGE_COMMIT}}` of dinokong0128/draconia-gallery. Style and receipt baseline `{{PIN}}`.
+ChatGPT edition 1.3.4. Use the project’s live production rules and approved 1.3.0 review policy. The four rendering presets remain at 1.0. Package revision `{{PACKAGE_COMMIT}}` of dinokong0128/draconia-gallery. Historical style baseline `{{PIN}}`.
 
 Use this installed edition for routine work when its version and package revision match the Project Index. Read the bundled rules, selected preset and any needed recovery files locally. Consult GitHub for maintenance or to recover a missing, stale or unverifiable package. Never mix revisions.
 
@@ -40,7 +40,7 @@ Honor the active chapter decision and lock, including edits. Default to Cinemati
 
 Inspect every resulting image, including revisions, at useful detail against the actual approved references. Preserve the output ID and delivery evidence. For independent critique use the same criteria. Record findings and the [review receipt](references/style-review-receipt.json) privately when applicable. Mark unknown settings explicitly. Never fabricate a score, hash, delivery, approval or saved record.
 
-Use the receipt field types exactly. Set `mode` to `standalone` (including a single edit), `pilot` or `batch`. Record editing separately. Set `primary_anchor` to a nonempty identifying string such as the exact filename. For every compared benchmark include both strings, e.g. `{"reference":"filename.png","observation":"The same angular shadow separates cheek and jaw."}` with actual evidence. Keep complete asset metadata in the input record. Check that the six scores add up and that the disposition agrees with the evidence before reporting it.
+After composition review, complete the separate [hand review](references/hand-review.md) on every image and edit. Require a fresh hand_qa for the exact candidate. Apply the same checks manually before clearing pilots or recommending any image. Use the receipt field types exactly. Set `mode` to `standalone` (including a single edit), `pilot` or `batch`. Record editing separately. Set `primary_anchor` to a nonempty identifying string such as the exact filename. For every compared benchmark include both strings, e.g. `{"reference":"filename.png","observation":"The same angular shadow separates cheek and jaw."}` with actual evidence. Keep complete asset metadata in the input record. Check that the six scores add up and that the disposition agrees with the evidence before reporting it.
 
 Give integer points and a concrete comparison for face and eyes (25), contours (20), shading and color (20), hair (15), proportions (10), materials and environment (10). Check identity, age, action, cast, anatomy, hands and contact, blocking, costume, setting, props, lettering and source preservation independently. Missing evidence means BLOCKED. A critical medium error, incompatible lock or failed independent check means FAIL even at a high score. Otherwise below 80 is FAIL, 80–89 REVIEW, 90–100 PASS. Only a complete PASS is ready for author review.
 

@@ -40,7 +40,7 @@ class TestPackage(unittest.TestCase):
                 self.assertIn(block, content)
                 self.assertEqual(content.count("_v01.png"), 4)
             parent = self.packages[pkg.PARENT]
-            gates = sum(len(parent[f"references/{s}.md"]) for s in ("preflight", "prompt-rules", "review"))
+            gates = sum(len(parent[f"references/{s}.md"]) for s in ("preflight", "prompt-rules", "review", "hand-review"))
             self.assertLess(max(len(direct), len(parent["SKILL.md"]) + len(style))
                             + gates + len(parent["references/style-review-receipt.json"]), 20000)
 

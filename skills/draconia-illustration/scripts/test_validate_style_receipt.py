@@ -3,8 +3,16 @@ from pathlib import Path
 import unittest
 from validate_style_receipt import validate, MAXIMA
 
+def hand(side):
+    return dict(observed=side, status="PASS", enlarged=True,
+                arm="Cuff connects to the bent elbow below the shoulder",
+                orientation="Back toward viewer, fingers up, thumb on viewer " +
+                            ("left" if side == "RIGHT" else "right"),
+                digits="Four fingers and thumb, distinct joints", contact="Open and free")
+
+
 def receipt():
-    return dict(policy_version="1.2.0", repository_commit="a"*40,
+    return dict(policy_version="1.3.0", repository_commit="a"*40,
         scope="synthetic", scene_id="scene-1", preset="cinematic-anime@1.0",
         mode="pilot", provider="example", model="unknown", settings="unknown",
         prompt_revision="p1", candidate_id="example", candidate_sha256="b"*64,
@@ -14,15 +22,18 @@ def receipt():
                                 evidence="example"), lock_revision=None, lock_compatible=None,
         dimensions={k:dict(max=v, score=v, observation="example") for k,v in MAXIMA.items()},
         total=100, critical_violations=[], independent_qa="PASS", disposition="PASS",
+        hand_qa=dict(candidate_sha256="b"*64, separate_pass=True, figure_count=1,
+                     scan="Two raised hands, both connected", status="PASS",
+                     figures=[dict(id="front", left=hand("LEFT"), right=hand("RIGHT"))]),
         next_action="ordinary author review")
 
 class TestReceipt(unittest.TestCase):
     def test_release_template_and_policy_match(self):
         path = Path(__file__).resolve().parents[1] / "references" / "style-review-receipt.json"
         template = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(template["policy_version"], "1.2.0")
+        self.assertEqual(template["policy_version"], "1.3.0")
         self.assertEqual(validate(dict(receipt(), policy_version=template["policy_version"])), [])
-        self.assertTrue(validate(dict(receipt(), policy_version="1.2.0-draft")))
+        self.assertTrue(validate(dict(receipt(), policy_version="1.3.0-draft")))
 
     def test_pass(self):
         self.assertEqual(validate(receipt()), [])
