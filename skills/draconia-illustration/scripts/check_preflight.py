@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 from retry_decision import decide
-from validate_style_receipt import PRESETS, hex_id, nonempty, validate
+from validate_style_receipt import PRESETS, evidence, hex_id, nonempty, validate
 
 
 # Flag for human review only. Never alter the request or infer safety from wording.
@@ -20,11 +20,47 @@ _AGE = re.compile(
     r"\b\d{1,2}\s*-\s*\d{1,2}\b", re.I)
 
 
-def review_digest(record):
-    """Bind the review to the final prompt, preset and ordered reference declarations."""
-    values = [record[k] for k in ("prompt", "preset", "references")]
+def check_inputs(record, ids):
+    limit = record.get("attachment_limit")
+    files = record.get("attachments")
+    if type(limit) is not int or limit < 1 or not evidence(record.get("limit_source")):
+        return "Verify current renderer capacity"
+    if not isinstance(files, list) or not 1 <= len(files) <= limit:
+        return "Check physical attachment count against renderer capacity"
+    standalone = {r["id"] for r in record["references"] if r.get("standalone") is True}
+    ordered = []
+    for item in files:
+        if not isinstance(item, dict) or not hex_id(item.get("sha256"), 64):
+            return "Hash each outgoing file"
+        members = item.get("ids")
+        if not isinstance(members, list) or not members or not all(map(nonempty, members)):
+            return "Map every outgoing file"
+        if len(members) > 1 and (standalone.intersection(members)
+                                 or not evidence(item.get("packing_evidence"))):
+            return "Keep standalone inputs separate and verify board mapping"
+        ordered.extend(members)
+    if set(ordered) != ids or ordered != [r["id"] for r in record["references"]]:
+        return "Reconcile outgoing attachment order and references"
+
+
+def request_digest(record):
+    keys = ("scope", "scene_id", "provider", "model", "settings", "prompt",
+            "preset", "references", "attachments")
+    return digest([record.get(k) for k in keys])
+
+
+def digest(values):
     raw = json.dumps(values, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def review_digest(record):
+    """Bind findings and limits to the exact dispatch without self-hashing."""
+    review = dict(record.get("prompt_review", {}))
+    review.pop("sha256", None)
+    return digest([request_digest(record), record.get("repository_commit"),
+                   record.get("required"), record.get("attachment_limit"),
+                   record.get("limit_source"), review])
 
 
 def check_prompt(record):
@@ -33,16 +69,19 @@ def check_prompt(record):
         return "Missing exact prompt or prompt review"
     if review.get("before_drafting") is not True or review.get("before_sending") is not True:
         return "Complete both prompt reviews"
+    if (not all(evidence(review.get(k)) for k in ("draft_findings", "send_findings"))
+            or review["draft_findings"].strip() == review["send_findings"].strip()):
+        return "Record distinct findings for both prompt reviews"
     names = review.get("character_names")
     if not isinstance(names, list) or not all(map(nonempty, names)):
         return "Supply the applicable character names for review"
     if review.get("sha256") != review_digest(record):
         return "Recheck the exact prompt, preset and ordered references"
     folded = re.sub(r"[‐‑‒–—−]", "-", prompt)
-    if _AGE.search(folded) and not nonempty(review.get("age_review")):
+    if _AGE.search(folded) and not evidence(review.get("age_review")):
         return "Review possible explicit age and record any necessary context or false positive"
     if any(re.search(r"(?<!\w)" + re.escape(n.strip()) + r"(?!\w)", prompt, re.I)
-           for n in names) and not nonempty(review.get("name_review")):
+           for n in names) and not evidence(review.get("name_review")):
         return "Review character names in directions and verify any exact lettering"
     return None
 
@@ -55,6 +94,11 @@ def check(record):
     meta = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else None
     if not hex_id(pin, 40) or (meta is not None and meta["repository_commit"] != pin):
         return "Check package revision"
+    entry = manifest.with_name("SKILL.md")
+    if meta is None and entry.is_file():
+        text = entry.read_text(encoding="utf-8")
+        if "name: draconia-art-review" in text and f"Package revision `{pin}`" not in text:
+            return "Check installed ChatGPT revision"
     preset = record.get("preset")
     if not nonempty(preset) or preset not in PRESETS:
         return "Check preset"
@@ -117,7 +161,12 @@ def check(record):
             primaries += 1
     if primaries != 1 or not set(required) <= ids:
         return "Missing required input or unique primary"
-    return check_prompt(record)
+    reason = check_inputs(record, ids) or check_prompt(record)
+    if reason:
+        return reason
+    if job["attempts"] and job["attempts"][-1]["next"].get("request_sha256") != request_digest(record):
+        return "Retry plan does not match the outgoing request"
+    return None
 
 
 if __name__ == "__main__":

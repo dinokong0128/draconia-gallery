@@ -94,7 +94,7 @@ def decide(job):
             if issue is not None and not isinstance(issue, str):
                 return hold("Check the provider's rejection details.")
             if (issue or "").strip().lower() in GENERIC_ISSUES:
-                if event.get("confirmed_no_output", True) is not True:
+                if event.get("confirmed_no_output") is not True:
                     return hold("Reconcile the provider result before resubmitting.")
                 strategy = UNCHANGED
             elif event.get("revision_permitted") is True:

@@ -1,4 +1,4 @@
-"""Regression tests for the text-only edition. No credentials or image calls."""
+"""Regression tests for the ChatGPT edition. No credentials or image calls."""
 import json
 import re
 import tempfile
@@ -16,7 +16,7 @@ class ChatGPTExport(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.dest = Path(temp.name)
 
-    def test_text_only_and_resolvable(self):
+    def test_validators_and_resolvable(self):
         entry = self.files["SKILL.md"]
         links = set(re.findall(r"\]\((references/[^)]+)\)", entry))
         self.assertIn("references/prompt-rules.md", links)
@@ -26,8 +26,10 @@ class ChatGPTExport(unittest.TestCase):
         for path in list(links):
             links.update("references/" + name for name in
                          re.findall(r"\]\(([^)]+)\)", self.files[path]))
-        self.assertEqual(links | {"SKILL.md"}, set(self.files))
-        self.assertTrue(all(p.endswith((".md", ".json")) for p in self.files))
+        scripts = {s for s in packages.SHARED if s.endswith(".py")}
+        self.assertEqual(links | scripts | {"SKILL.md"}, set(self.files))
+        for rel in scripts | {"references/preflight.md"}:
+            self.assertEqual(self.files[rel], chat.source("skills/draconia-illustration/" + rel))
         self.assertIn("name: draconia-art-review\n", entry)
         self.assertIn(chat.PIN, entry)
         self.assertIn("edition " + packages.VERSION, entry)

@@ -1,8 +1,8 @@
-"""Export the text-only ChatGPT edition from the pinned Draconia gallery.
+"""Export the ChatGPT edition from the pinned Draconia gallery.
 
 Run python3 tools/export_chatgpt.py DESTINATION from the gallery source tree.
 For source archives pass --commit with the reviewed revision. No network access required. DESTINATION is an existing skill directory or an empty
-output directory. Rebuild only the managed Markdown and receipt files.
+output directory. Rebuild only the managed Markdown, receipt and validator files.
 """
 import argparse
 import json
@@ -64,6 +64,11 @@ def build(read=source, commit=None):
     for name in ("hand-review", "prompt-rules", "retry-policy", "style-consistency-protocol"):
         ref = "references/" + name + ".md"
         files[ref] = read("skills/draconia-illustration/" + ref)
+    for name in ("check_preflight", "validate_style_receipt", "retry_decision"):
+        rel = "scripts/" + name + ".py"
+        files[rel] = read("skills/draconia-illustration/" + rel)
+    rel = "references/preflight.md"
+    files[rel] = read("skills/draconia-illustration/" + rel)
     template = source("tools/chatgpt-illustration.md").replace("{{PACKAGE_COMMIT}}", package_commit(commit))
     files["SKILL.md"] = template.replace("{{PIN}}", PIN).replace("{{ROUTES}}", "\n".join(routes))
     if "{{" in files["SKILL.md"] or f"name: {ENTRY}\n" not in files["SKILL.md"]:
@@ -72,7 +77,7 @@ def build(read=source, commit=None):
 
 
 def write(files, dest):
-    if dest.is_symlink() or (dest / "references").is_symlink():
+    if dest.is_symlink() or any((dest / sub).is_symlink() for sub in ("references", "scripts")):
         raise ValueError("Choose a real directory")
     entry = dest / "SKILL.md"
     if dest.exists() and any(dest.iterdir()) and (

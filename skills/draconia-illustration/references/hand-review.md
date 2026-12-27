@@ -7,6 +7,8 @@ After composition review, set aside the intended pose and earlier verdict. Inspe
 3. Enlarge each visible or partial hand with its arm and contact in view. Set enlarged true. Record arm (shoulder through elbow and wrist), orientation (thumb position and palm or knuckle view), digits (visible count, joints and fusion), contact (grip, overlap or free). Infer observed from the drawing before comparing with the arm's side. Use LEFT, RIGHT or UNKNOWN. For a fully concealed or cropped hand use HIDDEN with a reason instead of visible fields. Account for the arm. Never invent hidden fingers.
 4. Use status PASS, FAIL or BLOCKED on each hand and the scan. A reversed side or definite defect fails independent QA. Unresolved anatomy, unverified visibility or missing evidence blocks clearance. Inspect the same image again before retrying. No score overrides these checks.
 
+Start with blank observations. Never derive observed from the expected side, mirror entries, or generate PASS from a template. If the drawing leaves the side uncertain, enter UNKNOWN and BLOCKED. Use HIDDEN only for complete concealment, with a concrete reason and no visible-hand fields.
+
 Example of one hand inside a figure
 
 ```json

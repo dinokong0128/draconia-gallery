@@ -1,5 +1,5 @@
 import unittest
-from check_preflight import check, review_digest
+from check_preflight import check, review_digest, request_digest
 from test_validate_style_receipt import receipt
 
 
@@ -11,10 +11,13 @@ class TestPreflight(unittest.TestCase):
         self.record.update(mode="batch", authorized=True, pending=False,
                            job=dict(max_calls=1, retry_authorized=False, attempts=[]),
                            lock=dict(revision="a", compatible=True, pilot=pilot),
-                           required=["A"], references=[dict(id="A", role="anchor", primary=True,
+                           attachment_limit=5, limit_source="renderer settings",
+                 attachments=[dict(ids=["A"], sha256="e"*64)],
+                 required=["A"], references=[dict(id="A", role="anchor", primary=True,
                                standalone=True, verified=True, deliverable=True)])
 
         self.record["prompt_review"] = dict(before_drafting=True, before_sending=True,
+                 draft_findings="Verify window position", send_findings="Window at left, no lettering",
                                             character_names=["Rowan"])
         self.compose("Two friends look out of the window.")
 
@@ -28,6 +31,7 @@ class TestPreflight(unittest.TestCase):
             self.compose("Two school friends, " + form + ".")
             self.assertIn("age", check(self.record), form)
         self.record["prompt_review"]["age_review"] = "Required context verified against brief"
+        self.compose(self.record["prompt"])
         self.assertIsNone(check(self.record))
 
     def test_name_and_lettering(self):
@@ -35,6 +39,7 @@ class TestPreflight(unittest.TestCase):
         self.assertIn("names", check(self.record))
         self.compose('Letter exactly “Rowan!”')
         self.record["prompt_review"]["name_review"] = "Verbatim approved lettering"
+        self.compose(self.record["prompt"])
         self.assertIsNone(check(self.record))
 
     def test_every_mode_and_changed_request(self):
@@ -98,5 +103,48 @@ class TestPreflight(unittest.TestCase):
             dict(id="t1", outcome="transient", confirmed_no_output=True)])
         self.assertIsNotNone(check(dict(self.record, job=job)))
         job["attempts"][0]["next"] = dict(strategy="retry_after_backoff",
-            preflight_passed=True, provider_compliant=True, scope_preserved=True, change="waited")
+            preflight_passed=True, provider_compliant=True, scope_preserved=True, change="waited",
+            request_sha256=request_digest(self.record))
         self.assertIsNone(check(dict(self.record, job=job)))
+
+    def test_physical_capacity_and_packing(self):
+        r = self.record
+        for i in range(5):
+            key = str(i)
+            r["references"].append(dict(id=key, role="prop", verified=True, deliverable=True))
+            r["attachments"].append(dict(ids=[key], sha256=key*64))
+        self.compose(r["prompt"])
+        self.assertIn("count", check(r))
+        last = r["attachments"].pop()
+        board = r["attachments"][-1]
+        board["ids"].extend(last["ids"])
+        self.assertIn("mapping", check(r))
+        board.update(packing_evidence="Source hashes compared against panels 1 and 2", sha256="d"*64)
+        self.compose(r["prompt"])
+        self.assertIsNone(check(r))
+        board["sha256"] = "a"*64
+        self.assertIsNotNone(check(r))
+        board["ids"].reverse()
+        self.compose(r["prompt"])
+        self.assertIn("order", check(r))
+        board["ids"].reverse()
+        r["attachments"][0]["ids"].append("0")
+        self.assertIn("standalone", check(r))
+
+    def test_checkboxes_are_insufficient(self):
+        r = self.record
+        for value in (None, "unknown", "PASS", "  ", "checked", r["prompt_review"]["draft_findings"]):
+            r["prompt_review"]["send_findings"] = value
+            self.compose(r["prompt"])
+            self.assertIn("findings", check(r))
+
+    def test_retry_cannot_change_reviewed_payload(self):
+        r = self.record
+        plan = dict(strategy="retry_after_backoff", preflight_passed=True,
+                    provider_compliant=True, scope_preserved=True, change="waited",
+                    request_sha256=request_digest(r))
+        r["job"] = dict(max_calls=2, retry_authorized=True, attempts=[
+            dict(id="a", outcome="transient", confirmed_no_output=True, next=plan)])
+        self.assertIsNone(check(r))
+        self.compose("A different crop.")
+        self.assertIn("Retry plan", check(r))

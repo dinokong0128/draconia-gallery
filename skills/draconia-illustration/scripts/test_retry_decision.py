@@ -80,8 +80,7 @@ class TestRecovery(unittest.TestCase):
     def test_no_output_requires_confirmation(self):
         a = rejected()
         del a["confirmed_no_output"]
-        unchanged(a)
-        self.assertEqual(check(a)["action"], "PREPARE")
+        self.assertEqual(check(a)["action"], "HOLD")
         self.assertEqual(check(rejected(confirmed_no_output=False))["action"], "HOLD")
         self.assertEqual(check(rejected(retry_permitted=False))["action"], "HOLD")
         self.assertEqual(check(rejected(specific_issue=["other", "specific"]))["action"], "HOLD")

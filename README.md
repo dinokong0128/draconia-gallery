@@ -1,11 +1,13 @@
 # draconia-gallery
 Image albums for the Draconia Patch fan fiction (embedded in Notion).
 
-## Illustration skills 1.3.4
+## Illustration skills 1.3.5
 
 The [prompt rules](skills/draconia-illustration/references/prompt-rules.md) are the shared source for every prompt review. Edit them once here and redeploy both editions. The live project index selects the release. Match the installed package version and package commit, then use the installed files for routine work, including retries. Keep reading current project records for scope and assets. Use GitHub for maintenance and recovery of missing, stale or unverifiable files. A mismatch requires refreshing the complete package or using one verified source revision, without mixing files.
 
-Version 1.3.4 requires a [separate hand review](skills/draconia-illustration/references/hand-review.md) on each candidate and edit. The validator checks the observations and candidate hash. A reviewer must inspect the pixels. Revalidate active pilots before resuming a batch on this version. Keep historical receipts with their original validator. No changes to preset wording or retry budgets.
+Version 1.3.5 ships the same three validators in both editions. Run them for every submission and review. Preserve private evidence for each prompt check, physical file and retry. Reconcile unfinished records before continuing. Missing evidence cannot be inferred from past results.
+
+Version 1.3.4 introduced a [separate hand review](skills/draconia-illustration/references/hand-review.md) on each candidate and edit. The validator checks the observations and candidate hash. A reviewer must inspect the pixels. Revalidate active pilots before resuming a batch on this version. Keep historical receipts with their original validator. No changes to preset wording or retry budgets.
 
 The [handoff rules](skills/draconia-illustration/references/retry-policy.md) scope the existing 1.3.0 review checks to each receiving assignment. Rebuild both editions after changing these rules.
 
@@ -15,14 +17,14 @@ The package version tracks distribution. The [style guide](STYLE_GUIDELINES.md) 
 
 Use **Draconia Illustration** with the existing `@draconia-art-review` shortcut. Ask for an image to render, a brief to plan, or a critique to review. One entry covers all four styles. The host supplies image generation and editing. The instructions require manual checks of references, review evidence, retry decisions and remaining budgets. They cannot enforce budgets across separate conversations or grant access to assets. Use the private production record for continuity.
 
-Rebuild the ten managed text files from a clean checkout with Python 3.9+. For a reviewed source archive add `--commit <full-sha>` to both commands. The installed package revision identifies this release. The historical style baseline is only for verifying those assets. Use an empty folder for the first export. The exporter checks the style pages and receipt against a fingerprint of the approved sources.
+Rebuild the fourteen managed files from a clean checkout with Python 3.9+. For a reviewed source archive add `--commit <full-sha>` to both commands. The installed package revision identifies this release. The historical style baseline is only for verifying those assets. Use an empty folder for the first export. The exporter checks the style pages and receipt against a fingerprint of the approved sources.
 
 ```sh
 python3 -B tools/export_chatgpt.py ./dist/draconia-art-review
 python3 -B tools/export_chatgpt.py --check ./dist/draconia-art-review
 ```
 
-The second command is read-only and can also check an existing installed copy. The first replaces the ten managed files in a matching directory. Keep local edits separately. The export excludes scripts, private data and host-managed display settings. Updating this repository does not update any account automatically. Apply the reviewed export to the existing entry and verify it after saving.
+The second command is read-only and can also check an existing installed copy. The first replaces the fourteen managed files in a matching directory. Keep local edits separately. The export excludes private data and host-managed display settings. Updating this repository does not update any account automatically. Apply the reviewed export to the existing entry and verify it after saving.
 
 ### Portable agents
 
@@ -55,4 +57,4 @@ python3 -B tools/measure_skills.py
 
 Measurement uses the historical baseline in local Git history. It includes prompt review and the receipt template, and excludes recovery and provider calls. It estimates character counts only.
 
-The portable preflight helper checks declared scope, budgets, required references, pilot compatibility, both prompt reviews, the reviewed text and reference digest, and common age or name patterns. Operators verify meaning, authorization, visible content and actual delivery. ChatGPT performs the reviews from the same rules without requiring Python. Keep live records private.
+The portable preflight helper checks declared scope, budgets, required references, pilot compatibility, both prompt reviews, the reviewed text and reference digest, and common age or name patterns. Operators verify meaning, authorization, visible content and actual delivery. ChatGPT uses the same checks with Python 3.9+. Keep live records private.

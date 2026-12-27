@@ -13,6 +13,12 @@ PRESETS = {"cinematic-anime@1.0", "romantic-painterly-anime@1.0",
 def nonempty(value):
     return isinstance(value, str) and bool(value.strip())
 
+def evidence(value):
+    return nonempty(value) and value.strip().casefold().strip(" .!?") not in {
+        "", "-", "?", "unknown", "uncertain", "unclear", "ambiguous", "unverified", "not checked",
+        "not reviewed", "pending", "tbd", "n/a", "none", "pass", "ok", "checked", "true"}
+
+
 def hex_id(value, length):
     return isinstance(value, str) and re.fullmatch(r"[a-fA-F0-9]{%d}" % length, value) is not None
 
@@ -21,7 +27,7 @@ def hand_result(receipt):
     review = receipt.get("hand_qa")
     if (not isinstance(review, dict) or review.get("separate_pass") is not True
             or review.get("candidate_sha256") != receipt.get("candidate_sha256")
-            or not nonempty(review.get("scan"))):
+            or not evidence(review.get("scan"))):
         return "BLOCKED"
     figures = review.get("figures")
     count = review.get("figure_count")
@@ -43,11 +49,12 @@ def hand_result(receipt):
             statuses.append(item.get("status"))
             observed = item.get("observed")
             if observed == "HIDDEN":
-                if not nonempty(item.get("reason")):
+                if (not evidence(item.get("reason")) or any(k in item for k in
+                        ("orientation", "digits", "contact"))):
                     return "BLOCKED"
                 continue
             if (observed not in ("LEFT", "RIGHT") or item.get("enlarged") is not True
-                    or not all(nonempty(item.get(k)) for k in
+                    or not all(evidence(item.get(k)) for k in
                                ("arm", "orientation", "digits", "contact"))):
                 return "BLOCKED"
             if observed != side.upper():
@@ -78,9 +85,9 @@ def validate(r):
     if not hex_id(r.get("candidate_sha256"), 64):
         errors.append("Missing candidate SHA-256.")
     delivery = r.get("reference_delivery")
-    delivery_ok = isinstance(delivery, dict) and delivery.get("all_required_delivered") is True and delivery.get("primary_anchor_standalone") is True and nonempty(delivery.get("evidence"))
+    delivery_ok = isinstance(delivery, dict) and delivery.get("all_required_delivered") is True and delivery.get("primary_anchor_standalone") is True and evidence(delivery.get("evidence"))
     comparisons = r.get("benchmark_comparisons")
-    compared = isinstance(comparisons, list) and bool(comparisons) and all(isinstance(c, dict) and nonempty(c.get("reference")) and nonempty(c.get("observation")) for c in comparisons)
+    compared = isinstance(comparisons, list) and bool(comparisons) and all(isinstance(c, dict) and nonempty(c.get("reference")) and evidence(c.get("observation")) for c in comparisons)
     inspected = r.get("actual_image_inspected") is True
     lock_ok = r.get("mode") != "batch" or (nonempty(r.get("lock_revision")) and r.get("lock_compatible") is True)
     critical = r.get("critical_violations")
@@ -106,7 +113,7 @@ def validate(r):
                 errors.append("Invalid dimension definition: " + key)
                 continue
             score = d.get("score")
-            if type(score) is int and 0 <= score <= maximum and nonempty(d.get("observation")):
+            if type(score) is int and 0 <= score <= maximum and evidence(d.get("observation")):
                 scores.append(score)
             elif score is not None:
                 errors.append("Invalid or unsupported score: " + key)

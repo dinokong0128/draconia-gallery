@@ -117,12 +117,23 @@ class TestHandReview(unittest.TestCase):
         r = {k: self.r[k] for k in ("scope", "scene_id", "provider", "model",
                                      "settings", "repository_commit", "preset")}
         r.update(mode="batch", authorized=True, pending=False, prompt="A wave",
-                 prompt_review=dict(before_drafting=True, before_sending=True, character_names=[]),
+                 prompt_review=dict(before_drafting=True, before_sending=True,
+                 draft_findings="Verify window position", send_findings="Window at left, no lettering", character_names=[]),
                  job=dict(max_calls=1, retry_authorized=False, attempts=[]),
                  lock=dict(revision="lock-1", compatible=True, pilot=self.r),
+                 attachment_limit=5, limit_source="renderer settings",
+                 attachments=[dict(ids=["ref"], sha256="e"*64)],
                  required=["ref"], references=[dict(id="ref", role="anchor", primary=True,
                      standalone=True, verified=True, deliverable=True)])
         r["prompt_review"]["sha256"] = review_digest(r)
         self.assertIsNone(check(r))
         self.person["right"]["observed"] = "LEFT"
         self.assertIn("pilot", check(r))
+
+    def test_placeholder_evidence_never_clears(self):
+        for field in ("arm", "orientation", "digits", "contact"):
+            r = deepcopy(self.r)
+            r["hand_qa"]["figures"][0]["left"][field] = "Unknown"
+            self.blocked(r)
+        self.person["left"].update(observed="HIDDEN", reason="Behind chair")
+        self.blocked(self.r)
