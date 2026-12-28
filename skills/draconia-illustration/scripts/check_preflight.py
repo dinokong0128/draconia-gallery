@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-from retry_decision import decide
+from retry_decision import REVISE, decide
 from validate_style_receipt import PRESETS, evidence, hex_id, nonempty, validate
 
 
@@ -164,6 +164,10 @@ def check(record):
     reason = check_inputs(record, ids) or check_prompt(record)
     if reason:
         return reason
+    if job["attempts"]:
+        plan = job["attempts"][-1]["next"]
+        if plan["strategy"] == REVISE and plan["prompt"] != record.get("prompt"):
+            return "Debugged prompt does not match outgoing prompt"
     if job["attempts"] and job["attempts"][-1]["next"].get("request_sha256") != request_digest(record):
         return "Retry plan does not match the outgoing request"
     return None

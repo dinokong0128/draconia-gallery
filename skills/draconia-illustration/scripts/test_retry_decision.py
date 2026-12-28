@@ -77,6 +77,28 @@ class TestRecovery(unittest.TestCase):
                 self.assertEqual(check(a, b)["action"], "READY_FOR_REVIEW")
                 self.assertEqual(check(a, rejected(2))["action"], "HOLD")
 
+    def test_debug_remaining_budget(self):
+        a = rejected(prompt="old prompt")
+        unchanged(a)
+        b = rejected(2, prompt=a["prompt"], revision_permitted=True)
+        self.assertEqual(check(a, b)["reason"], "debug_and_revise")
+        prepare(a, b)
+        self.assertEqual(check(a, b)["action"], "PREPARE")
+        b["next"].update(prompt="old   prompt", diagnosis="conflicting positions",
+                         request_sha256="b"*64)
+        self.assertEqual(check(a, b)["action"], "HOLD")
+        b["next"]["prompt"] = "new blocking"
+        self.assertEqual(check(a, b)["action"], "RETRY")
+        c = rejected(3, prompt="new blocking", request_sha256="b"*64, revision_permitted=True)
+        self.assertEqual(check(a, b, dict(c, prompt="different"))["action"], "HOLD")
+        prepare(a, b, c)
+        c["next"].update(prompt=a["prompt"], diagnosis="unclear framing", request_sha256="c"*64)
+        self.assertEqual(check(a, b, c)["action"], "HOLD")
+        c["next"]["prompt"] = "wider angle"
+        self.assertEqual(check(a, b, c)["action"], "RETRY")
+        d = rejected(4, prompt="wider angle", request_sha256="c"*64, revision_permitted=True)
+        self.assertEqual(check(a, b, c, d)["action"], "HOLD")
+
     def test_no_output_requires_confirmation(self):
         a = rejected()
         del a["confirmed_no_output"]

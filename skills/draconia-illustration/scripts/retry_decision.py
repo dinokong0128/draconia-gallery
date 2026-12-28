@@ -7,6 +7,7 @@ from validate_style_receipt import validate, nonempty, hex_id
 
 GENERIC_ISSUES = {"", "other", "unknown", "unspecified", "moderation_blocked"}
 UNCHANGED = "retry_unchanged"
+REVISE = "debug_and_revise"
 MAX_CALLS = 4  # Original plus three retries shared across failure types.
 
 
@@ -52,6 +53,8 @@ def decide(job):
     scope = None
     failures = 0
     refusals = 0
+    specific = False
+    rejected_prompts = set()
     for i, event in enumerate(history):
         if not isinstance(event, dict) or not nonempty(event.get("id")) or event["id"] in ids:
             return hold("Every submission needs a distinct attempt ID.")
@@ -86,8 +89,8 @@ def decide(job):
                 strategy = "fresh_generation"
         elif kind == "safety":
             refusals += 1
-            if refusals > 1:
-                return hold("Repeated safety refusal. Stop this illustration.")
+            if specific:
+                return hold("Stop after a specific refusal recovery.")
             if event.get("retry_permitted", True) is not True:
                 return hold("The provider disallows another submission.")
             issue = event.get("specific_issue")
@@ -96,8 +99,18 @@ def decide(job):
             if (issue or "").strip().lower() in GENERIC_ISSUES:
                 if event.get("confirmed_no_output") is not True:
                     return hold("Reconcile the provider result before resubmitting.")
-                strategy = UNCHANGED
-            elif event.get("revision_permitted") is True:
+                prompt = event.get("prompt")
+                rejected_prompts.add(" ".join(prompt.split()) if nonempty(prompt) else "")
+                strategy = UNCHANGED if refusals == 1 else REVISE
+                if strategy == REVISE:
+                    if event.get("revision_permitted") is False or "" in rejected_prompts:
+                        return hold("Verify revision permission and complete prompt history.")
+                    plan = event.get("next")
+                    if isinstance(plan, dict) and nonempty(plan.get("prompt")):
+                        if " ".join(plan["prompt"].split()) in rejected_prompts:
+                            return hold("Revised prompt repeats a rejected prompt.")
+            elif refusals == 1 and event.get("revision_permitted") is True:
+                specific = True
                 strategy = "substantive_compliant_revision"
             else:
                 return hold("A specific refusal requires permission to revise.")
@@ -112,6 +125,13 @@ def decide(job):
         if i + 1 < len(history):
             if not cleared(event, strategy):
                 return hold("Missing prior retry checks. Reconcile the attempt history.")
+            if strategy == REVISE:
+                following = history[i + 1]
+                plan = event["next"]
+                if (not isinstance(following, dict)
+                        or following.get("request_sha256") != plan["request_sha256"]
+                        or following.get("prompt") != plan["prompt"]):
+                    return hold("Recorded revision differs from the cleared plan.")
             if (strategy == UNCHANGED and
                     (not isinstance(history[i + 1], dict) or
                      history[i + 1].get("request_sha256") != event["request_sha256"])):
@@ -132,6 +152,13 @@ def cleared(event, strategy):
             and plan.get("preflight_passed") is True
             and plan.get("provider_compliant") is True):
         return False
+    if strategy == REVISE:
+        return (event.get("revision_permitted") is True
+                and nonempty(plan.get("diagnosis")) and nonempty(plan.get("prompt"))
+                and nonempty(plan.get("change")) and plan["change"].strip().lower() != "unchanged"
+                and hex_id(event.get("request_sha256"), 64)
+                and hex_id(plan.get("request_sha256"), 64)
+                and event["request_sha256"] != plan["request_sha256"])
     if strategy == UNCHANGED:
         digest = event.get("request_sha256")
         return (event.get("confirmed_no_output") is True and hex_id(digest, 64)
