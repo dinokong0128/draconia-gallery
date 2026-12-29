@@ -16,7 +16,7 @@ class ReceiptTests(unittest.TestCase):
                       revision="fixture-head", workspace_id="fixture-workspace",
                       channel_id="fixture-channel", thread_id="fixture-thread",
                       origin_binding="fixture-origin", recipient_id="fixture-reviewer",
-                      authorization_ref="fixture-authorization", scope_ref="fixture-scope",
+                      terminal_reporter_id="fixture-coordinator", authorization_ref="fixture-authorization", scope_ref="fixture-scope",
                       expires_at="2026-01-02T00:00:00Z", max_rounds=3)
         self.r = {k: self.a[k] for k in ("schema_version", "assignment_id", "profile",
                                         "synthetic", "target_ref", "revision")}
@@ -25,7 +25,7 @@ class ReceiptTests(unittest.TestCase):
                       rounds_used=1, reviewed_head="fixture-head", ci_head="fixture-head", ci="success")
         self.o = {k: self.a[k] for k in ("workspace_id", "channel_id", "thread_id",
                                         "origin_binding", "target_ref", "synthetic")}
-        self.o.update(actual_sender_id="fixture-reviewer", authorization_verified=True,
+        self.o.update(actual_sender_id="fixture-coordinator", actual_reviewer_id="fixture-reviewer", authorization_verified=True,
                       policy_verified=True, receipt_verified=True, current_revision="fixture-head",
                       terminal_slot="unclaimed", rounds_used=1, blocking_findings_resolved=True,
                       independent_review_passed=True, reviewed_head="fixture-head",
@@ -38,7 +38,7 @@ class ReceiptTests(unittest.TestCase):
         self.run_check("READY")
 
     def test_missing_or_wrong_evidence(self):
-        for key, bad in (("actual_sender_id", "wrong"), ("channel_id", "wrong"),
+        for key, bad in (("actual_sender_id", "wrong"), ("actual_reviewer_id", "wrong"), ("channel_id", "wrong"),
                          ("thread_id", "wrong"), ("origin_binding", "wrong"),
                          ("workspace_id", "wrong"), ("current_revision", "stale"),
                          ("authorization_verified", False), ("policy_verified", False),
@@ -64,7 +64,12 @@ class ReceiptTests(unittest.TestCase):
 
     def test_nonterminal(self):
         self.r.update(status="CHANGES_REQUIRED", verdict="CHANGES_REQUIRED")
+        self.o["actual_sender_id"] = "fixture-reviewer"
         self.run_check("WAIT")
+
+    def test_recipient_cannot_impersonate_terminal_reporter(self):
+        self.o["actual_sender_id"] = "fixture-reviewer"
+        self.run_check("HOLD")
 
     def test_blocker(self):
         self.r.update(status="BLOCKED", verdict="HOLD")

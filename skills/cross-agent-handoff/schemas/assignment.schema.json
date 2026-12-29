@@ -73,6 +73,10 @@
     "predecessor_id": {
       "type": "string",
       "minLength": 1
+    },
+    "terminal_reporter_id": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "required": [
@@ -89,7 +93,8 @@
     "recipient_id",
     "authorization_ref",
     "scope_ref",
-    "expires_at"
+    "expires_at",
+    "terminal_reporter_id"
   ],
   "allOf": [
     {

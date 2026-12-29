@@ -88,7 +88,9 @@ def check(assignment, receipt, observed, now=None):
     for key in ("workspace_id", "channel_id", "thread_id", "origin_binding", "target_ref"):
         if a[key] != o.get(key):
             return outcome("HOLD", "observed mismatch: " + key)
-    if a["recipient_id"] != o.get("actual_sender_id"):
+    terminal = r["status"] not in ("IN_PROGRESS", "CHANGES_REQUIRED")
+    expected_sender = a["terminal_reporter_id"] if terminal else a["recipient_id"]
+    if expected_sender != o.get("actual_sender_id"):
         return outcome("HOLD", "untrusted sender")
     for key in ("authorization_verified", "policy_verified", "receipt_verified"):
         if o.get(key) is not True:
@@ -111,6 +113,8 @@ def check(assignment, receipt, observed, now=None):
     if o.get("blocking_findings_resolved") is not True or o.get("independent_review_passed") is not True:
         return outcome("HOLD", "review not independently verified")
     if a["profile"] == "pr-review":
+        if o.get("actual_reviewer_id") != a["recipient_id"]:
+            return outcome("HOLD", "unverified independent reviewer identity")
         if not (r["reviewed_head"] == r["ci_head"] == r["revision"] == o.get("reviewed_head") == o.get("ci_head")
                 and o.get("ci") == "success"):
             return outcome("HOLD", "exact-head review or applicable CI not green")
