@@ -151,3 +151,29 @@ class TestPreflight(unittest.TestCase):
         self.assertIsNone(check(r))
         self.compose("A different crop.")
         self.assertIn("Retry plan", check(r))
+
+
+    def test_provider_switch_and_user_correction_assignment_preflight(self):
+        from retry_decision import correction_job, handoff_job
+        pilot = self.record["lock"]["pilot"]
+        pilot["provider"] = "example"
+        source = dict(attempts=[dict(id="candidate", outcome="image", receipt=pilot)],
+                      remaining_shared=4, shared_budget_id="shared")
+        jobs = {"old": source}
+        handoff = handoff_job(jobs, "old", "new", authorized=True,
+                              source_provider="example", target_provider="Grok",
+                              reason="author-approved switch")
+        self.record["provider"] = "Grok"
+        self.record["mode"] = "standalone"
+        self.record["prompt_review"]["sha256"] = review_digest(self.record)
+        self.record["job"] = handoff
+        self.assertIsNone(check(self.record))
+        corrected = correction_job({"old": source}, "old", "edit", authorized=True,
+                                   correction="Correct the sleeve and regenerate.",
+                                   target_provider="example")
+        self.record["provider"] = "example"
+        self.record["mode"] = "batch"
+        self.record["prompt_review"]["sha256"] = review_digest(self.record)
+        self.record["job"] = corrected
+        self.assertIsNone(check(self.record))
+

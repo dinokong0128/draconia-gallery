@@ -1,5 +1,5 @@
 import unittest
-from retry_decision import MAX_CALLS, correction_job, decide, handoff_job
+from retry_decision import MAX_CALLS, combined_correction_handoff_job, correction_job, decide, handoff_job
 from test_validate_style_receipt import receipt
 
 
@@ -234,6 +234,10 @@ class TestRecovery(unittest.TestCase):
         self.assertIs(duplicate, new)
         self.assertEqual(len(duplicate["attempts"]), 1)
         self.assertEqual(len(sender["attempts"]), 1)
+        sender["attempts"].append(dict(id="later", outcome="transient", confirmed_no_output=True))
+        self.assertIs(handoff_job(jobs, "chatgpt-a", "grok-b", authorized=True,
+                                  source_provider="ChatGPT", target_provider="Grok",
+                                  reason="Author-authorized provider handoff"), new)
 
     def test_provider_switch_cannot_bypass_safety_refusal(self):
         sender = dict(attempts=[dict(id="r1", outcome="safety", specific_issue="other",
@@ -278,6 +282,20 @@ class TestRecovery(unittest.TestCase):
             correction_job(jobs, "a", "b", authorized=True,
                            correction=" ", target_provider="ChatGPT")
 
+
+    def test_combined_user_correction_and_provider_switch_is_one_assignment(self):
+        candidate = image(1, 90)
+        candidate["receipt"]["provider"] = "ChatGPT"
+        jobs = {"original": dict(attempts=[candidate])}
+        new = combined_correction_handoff_job(
+            jobs, "original", "combined", authorized=True,
+            correction="Correct the cuff and regenerate.",
+            source_provider="ChatGPT", target_provider="Grok",
+            reason="Author-authorized provider switch with requested correction")
+        self.assertEqual(new["trigger"], "provider_switch_and_user_correction")
+        self.assertEqual(new["max_calls"], 5)
+        self.assertEqual(new["attempts"], [])
+        self.assertEqual(new["source_candidate_sha256"], candidate["receipt"]["candidate_sha256"])
 
 if __name__ == "__main__":
     unittest.main()

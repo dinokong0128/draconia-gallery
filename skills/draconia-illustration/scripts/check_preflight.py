@@ -131,17 +131,17 @@ def check(record):
                 or job.get("target_provider") != record.get("provider")):
             return "Check new-assignment lineage, safety clearance and target provider"
         trigger = job.get("trigger")
-        if trigger == "provider_switch":
+        if trigger in ("provider_switch", "provider_switch_and_user_correction"):
             if (not nonempty(job.get("source_provider"))
                     or job.get("source_provider") == job.get("target_provider")
                     or not evidence(job.get("handoff_reason"))):
                 return "Check authorized provider-switch evidence"
-        elif trigger == "user_correction":
+        if trigger in ("user_correction", "provider_switch_and_user_correction"):
             if (not evidence(job.get("user_correction"))
                     or not nonempty(job.get("source_candidate_id"))
                     or not hex_id(job.get("source_candidate_sha256"), 64)):
                 return "Check user correction and source candidate"
-        else:
+        if trigger not in ("provider_switch", "user_correction", "provider_switch_and_user_correction"):
             return "Unknown new-assignment trigger"
     if job["attempts"] and decide(job)["action"] != "RETRY":
         return "No retry clearance"
