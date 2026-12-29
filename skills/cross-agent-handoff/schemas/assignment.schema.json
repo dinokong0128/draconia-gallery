@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private assignment",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "assignment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "enum": [
+        "pr-review",
+        "illustration"
+      ]
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "target_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "channel_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "thread_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin_binding": {
+      "type": "string",
+      "minLength": 1
+    },
+    "recipient_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "authorization_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "max_rounds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "max_calls": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "predecessor_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "terminal_reporter_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "schema_version",
+    "assignment_id",
+    "profile",
+    "synthetic",
+    "target_ref",
+    "revision",
+    "workspace_id",
+    "channel_id",
+    "thread_id",
+    "origin_binding",
+    "recipient_id",
+    "authorization_ref",
+    "scope_ref",
+    "expires_at",
+    "terminal_reporter_id"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "const": "pr-review"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "max_rounds"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "max_calls"
+              ]
+            },
+            {
+              "required": [
+                "predecessor_id"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "max_calls",
+          "predecessor_id"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "max_rounds"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private receipt",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "assignment_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profile": {
+      "enum": [
+        "pr-review",
+        "illustration"
+      ]
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "target_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "receipt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "IN_PROGRESS",
+        "CHANGES_REQUIRED",
+        "OWNER_ACCEPTANCE_REQUIRED",
+        "OWNER_DECISION_REQUIRED",
+        "BLOCKED"
+      ]
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "CHANGES_REQUIRED",
+        "HOLD",
+        "PENDING"
+      ]
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "details": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rounds_used": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "calls_used": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "reviewed_head": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ci_head": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ci": {
+      "enum": [
+        "success",
+        "failure",
+        "pending",
+        "unknown"
+      ]
+    },
+    "candidate_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "domain_action": {
+      "enum": [
+        "READY_FOR_REVIEW",
+        "HOLD",
+        "RETRY",
+        "PREPARE",
+        "PENDING"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "assignment_id",
+    "profile",
+    "synthetic",
+    "target_ref",
+    "revision",
+    "receipt_id",
+    "status",
+    "verdict",
+    "evidence_ref",
+    "details"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "const": "pr-review"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "rounds_used"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "calls_used"
+              ]
+            },
+            {
+              "required": [
+                "candidate_id"
+              ]
+            },
+            {
+              "required": [
+                "candidate_sha256"
+              ]
+            },
+            {
+              "required": [
+                "domain_action"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "calls_used"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "rounds_used"
+              ]
+            },
+            {
+              "required": [
+                "reviewed_head"
+              ]
+            },
+            {
+              "required": [
+                "ci_head"
+              ]
+            },
+            {
+              "required": [
+                "ci"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "OWNER_ACCEPTANCE_REQUIRED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "verdict": {
+            "const": "PASS"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "profile": {
+                  "const": "pr-review"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reviewed_head",
+                "ci_head",
+                "ci"
+              ],
+              "properties": {
+                "ci": {
+                  "const": "success"
+                }
+              }
+            },
+            "else": {
+              "required": [
+                "candidate_id",
+                "candidate_sha256",
+                "domain_action"
+              ],
+              "properties": {
+                "domain_action": {
+                  "const": "READY_FOR_REVIEW"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
