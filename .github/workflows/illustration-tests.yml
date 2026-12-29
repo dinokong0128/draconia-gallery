@@ -18,3 +18,18 @@ jobs:
         run: python -B -m unittest discover -s skills/draconia-illustration/scripts -p 'test_*.py'
       - name: Test package builders and ChatGPT export
         run: python -B -m unittest discover -s tools -p 'test_*.py'
+      - name: Build portable packages
+        run: python -B tools/package_skills.py build --commit "$GITHUB_SHA" --dest ./dist/portable
+      - name: Export and verify ChatGPT skill
+        run: |
+          python -B tools/export_chatgpt.py ./dist/chatgpt/draconia-art-review
+          python -B tools/export_chatgpt.py --check ./dist/chatgpt/draconia-art-review
+          tar -czf ./dist/draconia-art-review-1.3.7.tar.gz -C ./dist/chatgpt draconia-art-review
+      - name: Upload verified packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: draconia-illustration-1.3.7
+          path: |
+            dist/portable/*.zip
+            dist/draconia-art-review-1.3.7.tar.gz
+          if-no-files-found: error
