@@ -59,8 +59,11 @@ class TestRecovery(unittest.TestCase):
             prepare(*attempts)
             self.assertEqual(check(*attempts)["action"], "RETRY")
         self.assertEqual(check(*attempts)["reason"], "fresh_generation")
-        self.assertEqual(check(*attempts, image(4))["action"], "HOLD")
-        self.assertEqual(check(*attempts, image(4, 93))["action"], "READY_FOR_REVIEW")
+        fourth = image(4)
+        self.assertEqual(check(*attempts, fourth)["action"], "PREPARE")
+        prepare(*attempts, fourth)
+        self.assertEqual(check(*attempts, fourth, image(5))["action"], "HOLD")
+        self.assertEqual(check(*attempts, fourth, image(5, 93))["action"], "READY_FOR_REVIEW")
 
     def test_authorization(self):
         self.assertEqual(check(image(1), retry_authorized=False)["action"], "HOLD")
@@ -97,7 +100,12 @@ class TestRecovery(unittest.TestCase):
         c["next"]["prompt"] = "wider angle"
         self.assertEqual(check(a, b, c)["action"], "RETRY")
         d = rejected(4, prompt="wider angle", request_sha256="c"*64, revision_permitted=True)
-        self.assertEqual(check(a, b, c, d)["action"], "HOLD")
+        self.assertEqual(check(a, b, c, d)["action"], "PREPARE")
+        prepare(a, b, c, d)
+        d["next"].update(prompt="newest distinct prompt", diagnosis="reframed conflicting action", request_sha256="d"*64)
+        self.assertEqual(check(a, b, c, d)["action"], "RETRY")
+        fifth = rejected(5, prompt="newest distinct prompt", request_sha256="d"*64, revision_permitted=True)
+        self.assertEqual(check(a, b, c, d, fifth)["action"], "HOLD")
 
     def test_no_output_requires_confirmation(self):
         a = rejected()

@@ -65,6 +65,7 @@ class TestPreflight(unittest.TestCase):
         self.record["job"] = job
         self.record["provider"] = "Grok"
         self.record["mode"] = "standalone"
+        self.record["prompt_review"]["sha256"] = review_digest(self.record)
         self.assertIsNone(check(self.record))
         self.assertEqual((job["attempts"], job["max_calls"]), ([], 5))
         job["attempts"].append(dict(id="new", outcome="transient", confirmed_no_output=True))
