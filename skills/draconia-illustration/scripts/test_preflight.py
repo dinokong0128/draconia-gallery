@@ -64,6 +64,7 @@ class TestPreflight(unittest.TestCase):
         job = handoff_job(jobs, "A", "B", authorized=True, source_provider="example", target_provider="Grok", reason="author-approved handoff")
         self.record["job"] = job
         self.record["provider"] = "Grok"
+        self.record["mode"] = "standalone"
         self.assertIsNone(check(self.record))
         self.assertEqual((job["attempts"], job["max_calls"]), ([], 5))
         job["attempts"].append(dict(id="new", outcome="transient", confirmed_no_output=True))

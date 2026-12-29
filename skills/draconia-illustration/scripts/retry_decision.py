@@ -100,6 +100,8 @@ def start_new_assignment(jobs, sender_id, assignment_id, *, authorized, trigger,
             target_provider = source_provider
         if not nonempty(target_provider):
             raise ValueError("Record the provider for the corrected assignment")
+        if trigger == "user_correction" and target_provider != source_provider:
+            raise ValueError("A provider change with a user correction requires the combined authorized trigger")
 
     identity = dict(sender_id=sender_id, parent_assignment_id=sender_id,
                     trigger=trigger, max_calls=max_calls,

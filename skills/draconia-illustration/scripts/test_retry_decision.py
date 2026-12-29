@@ -264,6 +264,9 @@ class TestRecovery(unittest.TestCase):
         candidate = image(1, 90)
         jobs = {"a": {"attempts": [candidate]}}
         with self.assertRaises(ValueError):
+            correction_job(jobs, "a", "provider-change", authorized=True,
+                           correction="Fix the face", target_provider="Grok")
+        with self.assertRaises(ValueError):
             correction_job(jobs, "a", "b", authorized=True,
                            correction=" ", target_provider="ChatGPT")
 
