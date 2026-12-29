@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 
-from retry_decision import REVISE, decide
+from retry_decision import MAX_CALLS, REVISE, decide
 from validate_style_receipt import PRESETS, evidence, hex_id, nonempty, validate
 
 
@@ -97,7 +97,11 @@ def check(record):
     entry = manifest.with_name("SKILL.md")
     if meta is None and entry.is_file():
         text = entry.read_text(encoding="utf-8")
-        if "name: draconia-art-review" in text and f"Package revision `{pin}`" not in text:
+        if "ChatGPT edition" in text or "Package revision `" in text:
+            revisions = re.findall(r"Package revision `([0-9a-f]{40})`", text)
+            if revisions != [pin] or not text.startswith("---\nname: draconia-illustration\n"):
+                return "Check installed ChatGPT revision"
+        elif not (entry.parent / "references" / "review.md").is_file():
             return "Check installed ChatGPT revision"
     preset = record.get("preset")
     if not nonempty(preset) or preset not in PRESETS:
@@ -119,10 +123,16 @@ def check(record):
     if not isinstance(job, dict) or not isinstance(job.get("attempts"), list):
         return "Check ordered job history"
     limit = job.get("max_calls")
-    if type(limit) is not int or not 1 <= limit <= 5 or len(job["attempts"]) >= limit:
+    if type(limit) is not int or not 1 <= limit <= MAX_CALLS or len(job["attempts"]) >= limit:
         return "Check attempt budget"
     if type(job.get("retry_authorized")) is not bool or (limit == 1 and job["retry_authorized"]):
         return "Check retry authorization"
+    if job.get("safety_clearance", "trigger" not in job) is not True:
+        return "Resolve the inherited provider decision before submission"
+    if "remaining_shared" in job and (type(job["remaining_shared"]) is not int
+                                      or job["remaining_shared"] <= 0
+                                      or "remaining_shared" not in record):
+        return "Check shared budget"
     if "trigger" in job:
         if (job.get("parent_assignment_id") != job.get("sender_id")
                 or not nonempty(job.get("sender_id"))

@@ -5,7 +5,7 @@ description: Plan, brief, render, revise or review Draconia Chronicles and Draco
 
 # Draconia illustration
 
-Package 1.3.8. Use policy and receipts 1.3.0. Pin all reads, scripts and records to one reviewed repository commit. For remote use fetch the paths relative to this file at that SHA. Never mix revisions. Read each applicable section once per context.
+Package 1.3.9. Use policy and receipts 1.3.0. Pin all reads, scripts and records to one reviewed repository commit. For remote use fetch the paths relative to this file at that SHA. Never mix revisions. Read each applicable section once per context.
 
 Use this installed edition for routine work when its version and package revision match the Project Index. Read the bundled rules, selected preset and any needed recovery files locally. Consult GitHub for maintenance or to recover a missing, stale or unverifiable package. Never mix revisions.
 
@@ -32,3 +32,5 @@ Honor scoped approvals and existing locks across revisions. Default to Cinematic
 - For separately authorized calibration or exceptional cases, also consult the full [protocol](references/style-consistency-protocol.md), [checklist](references/style-compliance-checklist.md) and retry rules. If validators are unavailable, restore them before dispatch or recommendation.
 - Resolve scripts and references from this workflow's directory. Keep historical records unchanged and use their original validators for replay.
 - Provider switches and user corrections to existing candidates start linked 0/5 assignments. Preserve history/shared budgets; never bypass safety. Agent revisions and ordinary retries keep the current count.
+
+Record authorized corrections and switches even when dispatch is blocked. A new budget does not authorize submission or transfer. Preserve the active predecessor, all relevant provider decisions, shared limits and author stops. Never use an older candidate to omit later attempts. Follow the shared retry policy for clearance.

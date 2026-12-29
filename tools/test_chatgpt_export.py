@@ -70,3 +70,12 @@ class ChatGPTExport(unittest.TestCase):
         with self.assertRaises(ValueError):
             chat.write(self.files, self.dest)
         self.assertEqual(target.read_text(), "local change")
+
+    def test_export_budget_and_identifier(self):
+        portable = packages.render({k: chat.source(k) for k in packages.inputs()}, "a"*40)
+        for edition in [self.files, *portable.values()]:
+            for path, content in edition.items():
+                if path.endswith(".md"):
+                    self.assertNotRegex(content, r"0 of 4 calls|three retries|four submissions|1–4|A second refusal stops")
+                if path.endswith("check_preflight.py"):
+                    self.assertIn("name: " + chat.ENTRY, content)

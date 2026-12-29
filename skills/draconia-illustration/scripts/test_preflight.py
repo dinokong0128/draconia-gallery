@@ -166,6 +166,7 @@ class TestPreflight(unittest.TestCase):
         self.record["provider"] = "Grok"
         self.record["mode"] = "standalone"
         self.record["prompt_review"]["sha256"] = review_digest(self.record)
+        self.record["remaining_shared"] = 4
         self.record["job"] = handoff
         self.assertIsNone(check(self.record))
         corrected = correction_job({"old": source}, "old", "edit", authorized=True,
@@ -177,3 +178,43 @@ class TestPreflight(unittest.TestCase):
         self.record["job"] = corrected
         self.assertIsNone(check(self.record))
 
+    def test_r06_distinct_source_and_active_history(self):
+        from retry_decision import correction_job, decide
+        source = dict(candidate_id="r06", candidate_sha256="b"*64, provider="Lavender")
+        events = [dict(id=str(i), outcome="safety", specific_issue="similarity",
+                       confirmed_no_output=True) for i in range(2)]
+        jobs = {"art": dict(attempts=[dict(outcome="image", receipt=source)]),
+                "active": dict(provider=self.record["provider"], attempts=events)}
+        def create(key="new", candidate="r06"):
+            return correction_job(jobs, "active", key, authorized=True,
+                                  correction="Rearrange the composition and regenerate",
+                                  candidate_assignment_id="art", candidate_id=candidate)
+        with self.assertRaises(ValueError):
+            create(candidate="absent")
+        job = self.record["job"] = create()
+        self.assertEqual((job["attempts"], job["max_calls"]), ([], 5))
+        self.assertEqual(job["source_candidate_sha256"], "b"*64)
+        self.assertIn("provider decision", check(self.record))
+        self.assertEqual(decide(job)["action"], "HOLD")
+        self.assertIs(job, create())
+        self.assertEqual(len(events), 2)
+        for event in events:
+            self.assertFalse(create()["safety_clearance"])
+            event["provider_resolution"] = dict(verified=True, status="withdrawn_by_provider",
+                                                attempt_id=event["id"], evidence="synthetic receipt")
+        self.assertIs(job, create())
+        self.assertIsNone(check(self.record))
+        job["remaining_shared"] = 0
+        self.assertIn("shared", check(self.record))
+
+    def test_installed_revision(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as root, patch("check_preflight.__file__",
+                str(Path(root)/"scripts"/"check_preflight.py")):
+            entry = Path(root)/"SKILL.md"
+            for pin in ["", "0"*40, self.record["repository_commit"]]:
+                entry.write_text("---\nname: draconia-illustration\n---\nChatGPT edition "
+                                 f"Package revision `{pin}`")
+                self.assertEqual(check(self.record) is None, pin == self.record["repository_commit"])

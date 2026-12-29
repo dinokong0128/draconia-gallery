@@ -12,7 +12,7 @@ REVISE = "debug_and_revise"
 MAX_CALLS = 5  # One original plus up to four retries per assignment.
 
 
-def _latest_candidate(job):
+def _latest_candidate(job, candidate_id=None):
     """Return the latest generated candidate with a verifiable identity, if any."""
     history = job.get("attempts")
     if not isinstance(history, list):
@@ -22,6 +22,7 @@ def _latest_candidate(job):
             continue
         receipt = event.get("receipt")
         if (isinstance(receipt, dict) and nonempty(receipt.get("candidate_id"))
+                and (candidate_id is None or receipt["candidate_id"] == candidate_id)
                 and hex_id(receipt.get("candidate_sha256"), 64)):
             return receipt
     return None
@@ -35,50 +36,11 @@ def _unresolved_safety(job):
     for index, event in enumerate(history):
         if not isinstance(event, dict) or event.get("outcome") != "safety":
             continue
-        if event.get("retry_permitted", True) is not True:
-            return True
-        if event.get("confirmed_no_output") is not True:
-            return True
-        issue = event.get("specific_issue")
-        if issue is not None and not isinstance(issue, str):
-            return True
-        specific = (issue or "").strip().lower() not in GENERIC_ISSUES
-        if specific and event.get("revision_permitted") is not True:
-            return True
-        if not any(isinstance(later, dict) and later.get("outcome") == "image"
-                   for later in history[index + 1:]):
-            return True
-    return False
-
-
-def _history_digest(job):
-    raw = json.dumps(job.get("attempts", []), ensure_ascii=False,
-                     sort_keys=True, separators=(",", ":"))
-    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
-
-
-def _latest_candidate(job):
-    """Return the latest generated candidate with a verifiable identity, if any."""
-    history = job.get("attempts")
-    if not isinstance(history, list):
-        return None
-    for event in reversed(history):
-        if not isinstance(event, dict) or event.get("outcome") != "image":
-            continue
-        receipt = event.get("receipt")
-        if (isinstance(receipt, dict) and nonempty(receipt.get("candidate_id"))
-                and hex_id(receipt.get("candidate_sha256"), 64)):
-            return receipt
-    return None
-
-
-def _unresolved_safety(job):
-    """A new assignment must not be used to route around an active provider refusal."""
-    history = job.get("attempts")
-    if not isinstance(history, list):
-        return True
-    for index, event in enumerate(history):
-        if not isinstance(event, dict) or event.get("outcome") != "safety":
+        resolution = event.get("provider_resolution")
+        if (isinstance(resolution, dict) and resolution.get("verified") is True
+                and resolution.get("status") == "withdrawn_by_provider"
+                and nonempty(event.get("id")) and resolution.get("attempt_id") == event["id"]
+                and nonempty(resolution.get("evidence"))):
             continue
         if event.get("retry_permitted", True) is not True:
             return True
@@ -104,7 +66,8 @@ def _history_digest(job):
 
 def start_new_assignment(jobs, sender_id, assignment_id, *, authorized, trigger,
                          max_calls=MAX_CALLS, source_provider=None,
-                         target_provider=None, reason=None, correction=None):
+                         target_provider=None, reason=None, correction=None,
+                         candidate_assignment_id=None, candidate_id=None):
     """Create a linked, auditable fresh budget. Repeated IDs never reset existing work."""
     if authorized is not True or not isinstance(jobs, dict):
         raise ValueError("Check author authorization and scene record")
@@ -120,10 +83,22 @@ def start_new_assignment(jobs, sender_id, assignment_id, *, authorized, trigger,
     if trigger not in allowed:
         raise ValueError("A fresh assignment requires an authorized provider switch or user correction")
 
-    candidate = _latest_candidate(sender)
+    origin = sender_id if candidate_assignment_id is None else candidate_assignment_id
+    if not nonempty(origin) or not isinstance(jobs.get(origin), dict):
+        raise ValueError("Unknown candidate assignment")
+    if origin != sender_id and not nonempty(candidate_id):
+        raise ValueError("Identify the exact source candidate")
+    candidate = _latest_candidate(jobs[origin], candidate_id)
+    if candidate_id is not None and candidate is None:
+        raise ValueError("Unknown source candidate")
+    pending = any(jobs[key].get("safety_clearance", "trigger" not in jobs[key]) is not True
+                  or _unresolved_safety(jobs[key]) for key in (sender_id, origin))
     is_provider_switch = trigger in ("provider_switch", "provider_switch_and_user_correction")
     is_user_correction = trigger in ("user_correction", "provider_switch_and_user_correction")
 
+    current_provider = sender.get("target_provider") or sender.get("provider")
+    if current_provider and source_provider and current_provider != source_provider:
+        raise ValueError("Check the active provider")
     if is_provider_switch and (not nonempty(source_provider) or not nonempty(target_provider)
             or source_provider == target_provider or not nonempty(reason)):
         raise ValueError("Record distinct source and target providers and the authorized handoff reason")
@@ -133,8 +108,10 @@ def start_new_assignment(jobs, sender_id, assignment_id, *, authorized, trigger,
             raise ValueError("A user correction needs explicit correction text and an existing generated candidate")
         observed_provider = candidate.get("provider")
         if source_provider is None:
-            source_provider = observed_provider
-        if observed_provider and source_provider and observed_provider != source_provider:
+            source_provider = sender.get("target_provider") if origin != sender_id else observed_provider
+            if origin != sender_id and not source_provider:
+                source_provider = sender.get("provider") or observed_provider
+        if origin == sender_id and observed_provider and source_provider and observed_provider != source_provider:
             raise ValueError("Source provider does not match the selected candidate")
         if target_provider is None:
             target_provider = source_provider
@@ -150,21 +127,24 @@ def start_new_assignment(jobs, sender_id, assignment_id, *, authorized, trigger,
                     user_correction=correction if is_user_correction else None,
                     source_candidate_id=candidate.get("candidate_id") if candidate else None,
                     source_candidate_sha256=candidate.get("candidate_sha256") if candidate else None,
-                    parent_history_sha256=_history_digest(sender), safety_clearance=True)
+                    candidate_assignment_id=origin,
+                    parent_history_sha256=_history_digest(sender))
 
     # Idempotency is checked before re-evaluating the predecessor's now-changing history.
     # Reusing an ID never resets the receiver; a different source candidate is a conflict.
     if assignment_id in jobs:
         existing = jobs[assignment_id]
         stable_identity = {k: v for k, v in identity.items() if k != "parent_history_sha256"}
-        if not isinstance(existing, dict) or any(existing.get(k) != v for k, v in stable_identity.items()):
+        if not isinstance(existing, dict) or any(existing.get(k, sender_id if k == "candidate_assignment_id" else None) != v for k, v in stable_identity.items()):
             raise ValueError("Reconcile conflicting reuse of an assignment ID")
+        if pending:
+            existing["safety_clearance"] = False
+        elif existing.get("safety_clearance") is False and not existing.get("attempts"):
+            existing["safety_clearance"] = True
+            existing["rechecked_history_sha256"] = _history_digest(sender)
         return existing
 
-    if _unresolved_safety(sender):
-        raise ValueError("Do not start a new assignment while a provider safety decision is unresolved")
-
-    job = dict(identity, attempts=[], retry_authorized=max_calls > 1)
+    job = dict(identity, safety_clearance=not pending, attempts=[], retry_authorized=max_calls > 1)
     # Carry references to any explicit shared budget; never replenish it on a new task.
     for key in ("shared_budget_id", "shared_budget_limit", "shared_budget_spent",
                 "remaining_shared", "shared_limit"):
@@ -185,23 +165,27 @@ def handoff_job(jobs, sender_id, assignment_id, *, authorized,
 
 
 def correction_job(jobs, sender_id, assignment_id, *, authorized,
-                   correction, target_provider=None, max_calls=MAX_CALLS):
+                   correction, target_provider=None, max_calls=MAX_CALLS,
+                   candidate_assignment_id=None, candidate_id=None):
     """Create a fresh per-image assignment from an explicit user correction."""
     return start_new_assignment(
         jobs, sender_id, assignment_id, authorized=authorized,
         trigger="user_correction", max_calls=max_calls,
-        target_provider=target_provider, correction=correction)
+        target_provider=target_provider, correction=correction,
+        candidate_assignment_id=candidate_assignment_id, candidate_id=candidate_id)
 
 
 def combined_correction_handoff_job(jobs, sender_id, assignment_id, *, authorized,
                                     correction, source_provider, target_provider,
-                                    reason, max_calls=MAX_CALLS):
+                                    reason, max_calls=MAX_CALLS,
+                                    candidate_assignment_id=None, candidate_id=None):
     """Create one fresh assignment when a user correction and provider switch coincide."""
     return start_new_assignment(
         jobs, sender_id, assignment_id, authorized=authorized,
         trigger="provider_switch_and_user_correction", max_calls=max_calls,
         source_provider=source_provider, target_provider=target_provider,
-        reason=reason, correction=correction)
+        reason=reason, correction=correction,
+        candidate_assignment_id=candidate_assignment_id, candidate_id=candidate_id)
 
 
 def decide(job):
@@ -214,6 +198,8 @@ def decide(job):
 
     if not isinstance(job, dict):
         return hold("Expected an illustration record.")
+    if job.get("safety_clearance", "trigger" not in job) is not True:
+        return hold("Resolve the inherited provider decision before submission.")
     history = job.get("attempts")
     if not isinstance(history, list) or not history:
         return hold("Record the original submission first.")

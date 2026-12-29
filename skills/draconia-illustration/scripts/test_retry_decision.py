@@ -242,10 +242,11 @@ class TestRecovery(unittest.TestCase):
     def test_provider_switch_cannot_bypass_safety_refusal(self):
         sender = dict(attempts=[dict(id="r1", outcome="safety", specific_issue="other",
                                      confirmed_no_output=True, retry_permitted=True)])
-        with self.assertRaises(ValueError):
-            handoff_job({"a": sender}, "a", "b", authorized=True,
-                        source_provider="ChatGPT", target_provider="Grok",
-                        reason="Try another provider")
+        new = handoff_job({"a": sender}, "a", "b", authorized=True,
+                          source_provider="ChatGPT", target_provider="Grok",
+                          reason="Authorized transfer request")
+        self.assertFalse(new["safety_clearance"])
+        self.assertEqual(decide(new)["action"], "HOLD")
 
     def test_user_correction_starts_fresh_assignment(self):
         candidate = image(1, 90)

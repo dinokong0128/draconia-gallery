@@ -1,13 +1,13 @@
 # draconia-gallery
 Image albums for the Draconia Patch fan fiction (embedded in Notion).
 
-## Illustration skills 1.3.8
+## Illustration skills 1.3.9
 
 The [prompt rules](skills/draconia-illustration/references/prompt-rules.md) are the shared source for every prompt review. Edit them once here and redeploy both editions. The live project index selects the release. Match the installed package version and package commit, then use the installed files for routine work, including retries. Keep reading current project records for scope and assets. Use GitHub for maintenance and recovery of missing, stale or unverifiable files. A mismatch requires refreshing the complete package or using one verified source revision, without mixing files.
 
 After the one unchanged retry, debug the prompt on each further unspecified rejection. Document a genuine ambiguity or conflict and make a substantive, compliant prompt change before using another remaining call. Never repeat a prior prompt at this stage. Hold if no such edit is available, the provider disallows revision, a specific refusal recurs or the outcome is uncertain. Never bypass restrictions. Prompt edits do not reset budgets. Each assignment allows up to five total calls. An authorized provider switch or explicit user correction to an existing generated candidate creates one linked new assignment at 0/5. Preserve predecessor history and explicit shared budgets; never use a new assignment to evade an unresolved safety refusal. Ordinary retries, agent prompt edits, restarts and duplicate messages do not reset the count.
 
-Version 1.3.8 ships the same three validators in both editions. Run them for every submission and review. Preserve private evidence for each prompt check, physical file and retry. Reconcile unfinished records before continuing. Missing evidence cannot be inferred from past results.
+Version 1.3.9 ships the same three validators in both editions. Run them for every submission and review. Preserve private evidence for each prompt check, physical file and retry. Reconcile unfinished records before continuing. Missing evidence cannot be inferred from past results.
 
 Version 1.3.4 introduced a [separate hand review](skills/draconia-illustration/references/hand-review.md) on each candidate and edit. The validator checks the observations and candidate hash. A reviewer must inspect the pixels. Revalidate active pilots before resuming a batch on this version. Keep historical receipts with their original validator. No changes to preset wording or retry budgets.
 
@@ -26,7 +26,7 @@ python3 -B tools/export_chatgpt.py ./dist/draconia-illustration
 python3 -B tools/export_chatgpt.py --check ./dist/draconia-illustration
 ```
 
-The second command is read-only and can also check an existing installed copy. The first writes the fourteen managed files under the new `draconia-illustration` identifier. For the ChatGPT rename, import the new entry, verify it is available as `@draconia-illustration`, then retire the legacy entry only after successful invocation. Do not keep both active as parallel masters. See [the migration procedure](CHATGPT_MIGRATION.md). The export excludes private data and host-managed display settings. Updating this repository does not update the account-level skill by itself.
+The second command is read-only and can also check an existing installed copy. The first writes the fourteen managed files under the new `draconia-illustration` identifier. For the ChatGPT rename, import the new entry, verify it is available as `@draconia-illustration`, then retire the legacy entry only after successful invocation. Do not keep both active as parallel masters. See [the migration procedure](tools/CHATGPT_MIGRATION.md). The export excludes private data and host-managed display settings. Updating this repository does not update the account-level skill by itself.
 
 ### Portable agents
 
@@ -60,3 +60,5 @@ python3 -B tools/measure_skills.py
 Measurement uses the historical baseline in local Git history. It includes prompt review and the receipt template, and excludes recovery and provider calls. It estimates character counts only.
 
 The portable preflight helper checks declared scope, budgets, required references, pilot compatibility, both prompt reviews, the reviewed text and reference digest, and common age or name patterns. Operators verify meaning, authorization, visible content and actual delivery. ChatGPT uses the same checks with Python 3.9+. Keep live records private.
+
+Record authorized corrections and switches even when dispatch is blocked. A new budget does not authorize submission or transfer. Preserve the active predecessor, all relevant provider decisions, shared limits and author stops. Never use an older candidate to omit later attempts. Follow the shared retry policy for clearance.

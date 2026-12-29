@@ -6,7 +6,7 @@ The author approved one unchanged retry after an unspecified rejection on 22 Dec
 
 ## Run one loop per illustration
 
-Treat an authorized cross-model handoff as a new assignment per image. Tell the recipient to start at 0 of 5 calls (one initial call and up to four retries unless the author sets a tighter limit). Set aside earlier attempts and HOLD decisions when deciding how to proceed. Keep them linked in the same private scene record. Preserve approved inputs, scope, explicit stops and shared limits. Recheck provider requirements independently. Never transfer work to evade a restriction. Reuse the receiving assignment ID on duplicate messages, restarts and prompt changes. Use “Handoff pending” before sending and “Handed off to [recipient]” once sent. A transfer never puts the image on hold.
+Treat an authorized cross-model handoff as a new assignment per image. Tell the recipient to start at 0 of 5 calls (one initial call and up to four retries unless the author sets a tighter limit). Count only the new assignment’s submissions against its own limit. Keep them linked in the same private scene record. Preserve approved inputs, scope, explicit stops and shared limits. Recheck provider requirements independently. Never transfer work to evade a restriction. Reuse the receiving assignment ID on duplicate messages, restarts and prompt changes. Use “Handoff pending” before sending and “Handed off to [recipient]” once sent. Do not dispatch a pending assignment.
 
 For each scene, keep a private dictionary of jobs keyed by stable assignment ID. With explicit transfer authority, use `handoff_job(jobs, sender_id, assignment_id, authorized=True, source_provider=..., target_provider=..., reason=..., max_calls=5)` in `scripts/retry_decision.py` or its manual equivalent. Under the scene lock, persist the updated dictionary before dispatch. Use the same ID for the same transfer. Give preflight and decide only the selected job. A new job starts at preflight. Never call decide on an empty history. Reconcile pending calls and verify shared funds before submitting. Record independent blockers separately.
 
@@ -27,7 +27,15 @@ A fresh per-image assignment starts with an empty attempt list and the default f
 - A user correction must refer to an existing generated candidate. A correction to a rejected prompt before any candidate exists is not a new assignment.
 - Agent-authored prompt revisions, ordinary retries, edits made to recover a provider rejection, restarts, reminders, duplicate handoff messages and conversation changes remain in the same assignment. They never reset its count.
 - New assignment IDs are idempotent. Repeating the same handoff or correction message with the same ID returns the existing job and preserves its attempts; it does not reset the budget again.
-- Preserve predecessor attempts, receipts, safety outcomes, author stops, scope and approved references. A new assignment does not erase or override them. If a safety refusal remains unresolved, stop rather than creating a fresh task to route around it.
+- Preserve predecessor attempts, receipts, safety outcomes, author stops, scope and approved references. A new assignment does not erase or override them. If a safety refusal remains unresolved, stop before dispatch. Never use assignment creation to evade it.
+
+### Recording a correction while dispatch is pending
+
+Record authorized corrections and switches even when dispatch is blocked. A new budget does not authorize submission or transfer. Preserve the active predecessor, all relevant provider decisions, shared limits and author stops. Never use an older candidate to omit later attempts. Follow the shared retry policy for clearance.
+
+Use one scene dictionary. Pass the active assignment as sender_id. To correct an image from another assignment, also supply candidate_assignment_id and candidate_id. The image receipt supplies its hash. Use the active provider to determine whether a switch is involved. Reconcile every applicable branch and pending outcome before dispatch. Keep the shared balance current in the job and preflight record.
+
+A linked job with safety_clearance false has zero calls available for dispatch, even with an empty history. Never change that flag by hand. Only record a provider withdrawal after independently verifying the provider's decision for that exact attempt. Preserve the original event and append provider_resolution with status withdrawn_by_provider, matching attempt_id, verified true and a private evidence reference. A budget override or revised prompt is insufficient. Recheck affected parents first and repeat the same creation request with the same ID to reassess an unsubmitted job. Run full preflight again. The helper checks declared evidence only.
 
 ## Correct the specific failure
 
