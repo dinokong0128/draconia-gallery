@@ -119,10 +119,30 @@ def check(record):
     if not isinstance(job, dict) or not isinstance(job.get("attempts"), list):
         return "Check ordered job history"
     limit = job.get("max_calls")
-    if type(limit) is not int or not 1 <= limit <= 4 or len(job["attempts"]) >= limit:
+    if type(limit) is not int or not 1 <= limit <= 5 or len(job["attempts"]) >= limit:
         return "Check attempt budget"
     if type(job.get("retry_authorized")) is not bool or (limit == 1 and job["retry_authorized"]):
         return "Check retry authorization"
+    if "trigger" in job:
+        if (job.get("parent_assignment_id") != job.get("sender_id")
+                or not nonempty(job.get("sender_id"))
+                or job.get("safety_clearance") is not True
+                or not hex_id(job.get("parent_history_sha256"), 64)
+                or job.get("target_provider") != record.get("provider")):
+            return "Check new-assignment lineage, safety clearance and target provider"
+        trigger = job.get("trigger")
+        if trigger == "provider_switch":
+            if (not nonempty(job.get("source_provider"))
+                    or job.get("source_provider") == job.get("target_provider")
+                    or not evidence(job.get("handoff_reason"))):
+                return "Check authorized provider-switch evidence"
+        elif trigger == "user_correction":
+            if (not evidence(job.get("user_correction"))
+                    or not nonempty(job.get("source_candidate_id"))
+                    or not hex_id(job.get("source_candidate_sha256"), 64)):
+                return "Check user correction and source candidate"
+        else:
+            return "Unknown new-assignment trigger"
     if job["attempts"] and decide(job)["action"] != "RETRY":
         return "No retry clearance"
     for event in job["attempts"]:

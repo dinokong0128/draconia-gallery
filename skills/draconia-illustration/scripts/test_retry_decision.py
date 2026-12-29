@@ -1,5 +1,5 @@
 import unittest
-from retry_decision import decide
+from retry_decision import MAX_CALLS, correction_job, decide, handoff_job
 from test_validate_style_receipt import receipt
 
 
@@ -188,6 +188,84 @@ class TestRecovery(unittest.TestCase):
         self.assertEqual(check(a, b)["action"], "HOLD")
         self.assertEqual(check(dict(id="1", outcome="image"))["action"], "HOLD")
         self.assertEqual(check(dict(id="1", outcome="unknown"))["action"], "HOLD")
+
+
+    def test_five_total_calls(self):
+        self.assertEqual(MAX_CALLS, 5)
+        events = []
+        for n in range(1, 5):
+            event = dict(id=str(n), outcome="transient", confirmed_no_output=True)
+            event["next"] = dict(strategy="retry_after_backoff", change="provider backoff observed",
+                                 preflight_passed=True, scope_preserved=True,
+                                 provider_compliant=True)
+            events.append(event)
+        self.assertEqual(check(*events, max_calls=5)["action"], "RETRY")
+        fifth = dict(id="5", outcome="transient", confirmed_no_output=True)
+        self.assertEqual(check(*events, fifth, max_calls=5)["action"], "HOLD")
+        self.assertEqual(check(*events, max_calls=4)["action"], "HOLD")
+
+    def test_provider_switch_starts_fresh_assignment(self):
+        candidate = image(1, 95)
+        candidate["receipt"]["provider"] = "ChatGPT"
+        sender = dict(attempts=[candidate], shared_budget_id="shared-1",
+                      shared_budget_limit=12, shared_budget_spent=7, remaining_shared=5)
+        jobs = {"chatgpt-a": sender}
+        new = handoff_job(jobs, "chatgpt-a", "grok-b", authorized=True,
+                          source_provider="ChatGPT", target_provider="Grok",
+                          reason="Author-authorized provider handoff")
+        self.assertEqual(new["attempts"], [])
+        self.assertEqual(new["max_calls"], 5)
+        self.assertEqual(new["trigger"], "provider_switch")
+        self.assertEqual(new["parent_assignment_id"], "chatgpt-a")
+        self.assertEqual(new["source_candidate_sha256"], candidate["receipt"]["candidate_sha256"])
+        self.assertEqual(new["remaining_shared"], 5)
+        new["attempts"].append(dict(id="g1", outcome="transient", confirmed_no_output=True))
+        duplicate = handoff_job(jobs, "chatgpt-a", "grok-b", authorized=True,
+                                source_provider="ChatGPT", target_provider="Grok",
+                                reason="Author-authorized provider handoff")
+        self.assertIs(duplicate, new)
+        self.assertEqual(len(duplicate["attempts"]), 1)
+        self.assertEqual(len(sender["attempts"]), 1)
+
+    def test_provider_switch_cannot_bypass_safety_refusal(self):
+        sender = dict(attempts=[dict(id="r1", outcome="safety", specific_issue="other",
+                                     confirmed_no_output=True, retry_permitted=True)])
+        with self.assertRaises(ValueError):
+            handoff_job({"a": sender}, "a", "b", authorized=True,
+                        source_provider="ChatGPT", target_provider="Grok",
+                        reason="Try another provider")
+
+    def test_user_correction_starts_fresh_assignment(self):
+        candidate = image(1, 90)
+        candidate["receipt"]["provider"] = "ChatGPT"
+        sender = dict(attempts=[candidate], remaining_shared=3, shared_budget_id="shared-2")
+        jobs = {"original": sender}
+        new = correction_job(jobs, "original", "corrected", authorized=True,
+                             correction="Correct the left hand and regenerate.",
+                             target_provider="ChatGPT")
+        self.assertEqual(new["attempts"], [])
+        self.assertEqual(new["max_calls"], 5)
+        self.assertEqual(new["trigger"], "user_correction")
+        self.assertEqual(new["user_correction"], "Correct the left hand and regenerate.")
+        self.assertEqual(new["source_candidate_id"], candidate["receipt"]["candidate_id"])
+        self.assertEqual(new["source_candidate_sha256"], candidate["receipt"]["candidate_sha256"])
+        self.assertEqual(new["remaining_shared"], 3)
+        new["attempts"].append(dict(id="c1", outcome="transient", confirmed_no_output=True))
+        duplicate = correction_job(jobs, "original", "corrected", authorized=True,
+                                   correction="Correct the left hand and regenerate.",
+                                   target_provider="ChatGPT")
+        self.assertIs(duplicate, new)
+        self.assertEqual(len(duplicate["attempts"]), 1)
+
+    def test_user_correction_requires_existing_candidate_and_text(self):
+        with self.assertRaises(ValueError):
+            correction_job({"a": {"attempts": []}}, "a", "b", authorized=True,
+                           correction="Fix the face", target_provider="ChatGPT")
+        candidate = image(1, 90)
+        jobs = {"a": {"attempts": [candidate]}}
+        with self.assertRaises(ValueError):
+            correction_job(jobs, "a", "b", authorized=True,
+                           correction=" ", target_provider="ChatGPT")
 
 
 if __name__ == "__main__":

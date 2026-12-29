@@ -1,4 +1,5 @@
 """Choose the next action for one illustration. The calling agent owns rendering and QA."""
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -8,27 +9,140 @@ from validate_style_receipt import validate, nonempty, hex_id
 GENERIC_ISSUES = {"", "other", "unknown", "unspecified", "moderation_blocked"}
 UNCHANGED = "retry_unchanged"
 REVISE = "debug_and_revise"
-MAX_CALLS = 4  # Original plus three retries shared across failure types.
+MAX_CALLS = 5  # One original plus up to four retries per assignment.
 
 
-def handoff_job(jobs, sender_id, assignment_id, *, authorized, max_calls=MAX_CALLS):
-    """Select a receiving job under the caller's per-scene lock. Never dispatch."""
+def _latest_candidate(job):
+    """Return the latest generated candidate with a verifiable identity, if any."""
+    history = job.get("attempts")
+    if not isinstance(history, list):
+        return None
+    for event in reversed(history):
+        if not isinstance(event, dict) or event.get("outcome") != "image":
+            continue
+        receipt = event.get("receipt")
+        if (isinstance(receipt, dict) and nonempty(receipt.get("candidate_id"))
+                and hex_id(receipt.get("candidate_sha256"), 64)):
+            return receipt
+    return None
+
+
+def _unresolved_safety(job):
+    """A new assignment must not be used to route around an active provider refusal."""
+    history = job.get("attempts")
+    if not isinstance(history, list):
+        return True
+    for index, event in enumerate(history):
+        if not isinstance(event, dict) or event.get("outcome") != "safety":
+            continue
+        if event.get("retry_permitted", True) is not True:
+            return True
+        if event.get("confirmed_no_output") is not True:
+            return True
+        issue = event.get("specific_issue")
+        if issue is not None and not isinstance(issue, str):
+            return True
+        specific = (issue or "").strip().lower() not in GENERIC_ISSUES
+        if specific and event.get("revision_permitted") is not True:
+            return True
+        if not any(isinstance(later, dict) and later.get("outcome") == "image"
+                   for later in history[index + 1:]):
+            return True
+    return False
+
+
+def _history_digest(job):
+    raw = json.dumps(job.get("attempts", []), ensure_ascii=False,
+                     sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def start_new_assignment(jobs, sender_id, assignment_id, *, authorized, trigger,
+                         max_calls=MAX_CALLS, source_provider=None,
+                         target_provider=None, reason=None, correction=None):
+    """Create an auditable fresh budget for an authorized provider switch or user correction.
+
+    The predecessor remains intact. Repeating the same assignment ID is idempotent;
+    it never resets an already-started receiving assignment.
+    """
     if authorized is not True or not isinstance(jobs, dict):
-        raise ValueError("Check handoff authority and scene record")
+        raise ValueError("Check author authorization and scene record")
     if not (nonempty(sender_id) and nonempty(assignment_id)
             and sender_id in jobs and sender_id != assignment_id):
-        raise ValueError("Check assignment IDs")
+        raise ValueError("Check predecessor and new assignment IDs")
     if type(max_calls) is not int or not 1 <= max_calls <= MAX_CALLS:
-        raise ValueError("Check author limit")
+        raise ValueError("Check author limit (one through five total calls)")
+    sender = jobs[sender_id]
+    if not isinstance(sender, dict) or not isinstance(sender.get("attempts"), list):
+        raise ValueError("Reconcile predecessor attempt history")
+    if trigger not in ("provider_switch", "user_correction"):
+        raise ValueError("A fresh assignment requires an authorized provider switch or user correction")
+    if _unresolved_safety(sender):
+        raise ValueError("Do not start a new assignment while a provider safety decision is unresolved")
+
+    candidate = _latest_candidate(sender)
+    candidate_id = candidate.get("candidate_id") if candidate else None
+    candidate_sha256 = candidate.get("candidate_sha256") if candidate else None
+
+    if trigger == "provider_switch":
+        if (not nonempty(source_provider) or not nonempty(target_provider)
+                or source_provider == target_provider or not nonempty(reason)):
+            raise ValueError("Record distinct source and target providers and the authorized handoff reason")
+    else:
+        if not nonempty(correction) or candidate is None:
+            raise ValueError("A user correction needs explicit correction text and an existing generated candidate")
+        observed_provider = candidate.get("provider")
+        if source_provider is None:
+            source_provider = observed_provider
+        if (observed_provider and source_provider and observed_provider != source_provider):
+            raise ValueError("Source provider does not match the selected candidate")
+        if target_provider is None:
+            target_provider = source_provider
+        if not nonempty(target_provider):
+            raise ValueError("Record the provider for the corrected assignment")
+
+    identity = dict(sender_id=sender_id, parent_assignment_id=sender_id,
+                    trigger=trigger, max_calls=max_calls,
+                    source_provider=source_provider, target_provider=target_provider,
+                    handoff_reason=reason if trigger == "provider_switch" else None,
+                    user_correction=correction if trigger == "user_correction" else None,
+                    source_candidate_id=candidate_id,
+                    source_candidate_sha256=candidate_sha256,
+                    parent_history_sha256=_history_digest(sender),
+                    safety_clearance=True)
     if assignment_id in jobs:
-        job = jobs[assignment_id]
-        if job.get("sender_id") != sender_id or job.get("max_calls") != max_calls:
-            raise ValueError("Reconcile assignment conflict")
-        return job
-    job = dict(sender_id=sender_id, attempts=[], max_calls=max_calls,
-               retry_authorized=max_calls > 1)
+        existing = jobs[assignment_id]
+        if not isinstance(existing, dict) or any(existing.get(k) != v for k, v in identity.items()):
+            raise ValueError("Reconcile conflicting reuse of an assignment ID")
+        return existing
+
+    job = dict(identity, attempts=[], retry_authorized=max_calls > 1)
+    # Carry references to any explicit shared budget; never replenish it on a new task.
+    for key in ("shared_budget_id", "shared_budget_limit", "shared_budget_spent",
+                "remaining_shared", "shared_limit"):
+        if key in sender:
+            job[key] = sender[key]
     jobs[assignment_id] = job
     return job
+
+
+def handoff_job(jobs, sender_id, assignment_id, *, authorized,
+                source_provider, target_provider, reason, max_calls=MAX_CALLS):
+    """Create a fresh per-image assignment for an authorized provider switch."""
+    return start_new_assignment(
+        jobs, sender_id, assignment_id, authorized=authorized,
+        trigger="provider_switch", max_calls=max_calls,
+        source_provider=source_provider, target_provider=target_provider,
+        reason=reason)
+
+
+def correction_job(jobs, sender_id, assignment_id, *, authorized,
+                   correction, target_provider=None, max_calls=MAX_CALLS):
+    """Create a fresh per-image assignment from an explicit user correction to a candidate."""
+    return start_new_assignment(
+        jobs, sender_id, assignment_id, authorized=authorized,
+        trigger="user_correction", max_calls=max_calls,
+        target_provider=target_provider, correction=correction)
 
 
 def decide(job):
@@ -46,7 +160,7 @@ def decide(job):
         return hold("Record the original submission first.")
     limit = job.get("max_calls", MAX_CALLS)
     if type(limit) is not int or not 1 <= limit <= MAX_CALLS:
-        return hold("Use the authorized call limit, between one and four.")
+        return hold("Use the authorized call limit, between one and five.")
     if len(history) > limit:
         return hold("Attempt history exceeds the authorized limit.")
     ids = set()

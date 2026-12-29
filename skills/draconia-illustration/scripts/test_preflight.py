@@ -61,19 +61,20 @@ class TestPreflight(unittest.TestCase):
         sender["attempts"].append(dict(id="old", outcome="transient"))
         jobs = {"A": sender}
         self.assertEqual(decide(sender)["action"], "HOLD")
-        job = handoff_job(jobs, "A", "B", authorized=True)
+        job = handoff_job(jobs, "A", "B", authorized=True, source_provider="example", target_provider="Grok", reason="author-approved handoff")
         self.record["job"] = job
+        self.record["provider"] = "Grok"
         self.assertIsNone(check(self.record))
-        self.assertEqual((job["attempts"], job["max_calls"]), ([], 4))
+        self.assertEqual((job["attempts"], job["max_calls"]), ([], 5))
         job["attempts"].append(dict(id="new", outcome="transient", confirmed_no_output=True))
         self.assertEqual(decide(job)["action"], "PREPARE")
-        self.assertIs(job, handoff_job(jobs, "A", "B", authorized=True))
+        self.assertIs(job, handoff_job(jobs, "A", "B", authorized=True, source_provider="example", target_provider="Grok", reason="author-approved handoff"))
         self.assertEqual(len(job["attempts"]), 1)
         self.assertEqual(sender["attempts"][0]["id"], "old")
-        self.assertFalse(handoff_job(jobs, "B", "C", authorized=True, max_calls=1)["retry_authorized"])
+        self.assertFalse(handoff_job(jobs, "B", "C", authorized=True, max_calls=1, source_provider="Grok", target_provider="Claude", reason="author-approved handoff")["retry_authorized"])
         for target, auth in [("A", True), ("D", False), ("C", True)]:
             with self.assertRaises(ValueError):
-                handoff_job(jobs, "A", target, authorized=auth)
+                handoff_job(jobs, "A", target, authorized=auth, source_provider="example", target_provider="Claude", reason="author-approved handoff")
 
     def test_single_attempt_allowed(self):
         self.assertIsNone(check(self.record))

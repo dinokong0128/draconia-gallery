@@ -5,7 +5,7 @@ description: Create, edit, plan and critique illustrations, covers and comics fo
 
 # Draconia Illustration
 
-ChatGPT edition 1.3.6. Use the project’s live production rules and approved 1.3.0 review policy. The four rendering presets remain at 1.0. Package revision `{{PACKAGE_COMMIT}}` of dinokong0128/draconia-gallery. Historical style baseline `{{PIN}}`.
+ChatGPT edition 1.3.7. Use the project’s live production rules and approved 1.3.0 review policy. The four rendering presets remain at 1.0. Package revision `{{PACKAGE_COMMIT}}` of dinokong0128/draconia-gallery. Historical style baseline `{{PIN}}`.
 
 Use this installed edition for routine work when its version and package revision match the Project Index. Read the bundled rules, selected preset and any needed recovery files locally. Consult GitHub for maintenance or to recover a missing, stale or unverifiable package. Never mix revisions.
 
@@ -38,7 +38,7 @@ Honor the active chapter decision and lock, including edits. Default to Cinemati
 3. Check that the tool can receive all required originals. Record the scene, exact files and versions, roles, ordering, provider, available settings and prompt revision. Give a concise preflight. A URL or a textual description alone cannot prove delivery. Stop the affected work if authority, input, inspection or delivery is missing and identify the exact gap.
 4. Apply the [prompt rules](references/prompt-rules.md) before drafting and again to the final request, including every edit, retry and handoff.
 5. For a set, render just one representative pilot. Continue only after style PASS and independent scene checks. Record the pilot ID, hash, reference hashes, policy, preset, prompt revision, settings, delivery and review in a versioned lock. Revalidate after a material change in conditioning. Compare later scenes with that pilot and adjacent work.
-6. Check authorization and both shared and per-image budgets. Reserve a unique attempt privately before dispatch. Count every submitted request, including errors and rate limits, across restarts. Allow up to four calls per image assignment, subject to tighter limits. One call means no retries. Reconcile any unknown outcome before further action.
+6. Check authorization and both shared and per-image budgets. Reserve a unique attempt privately before dispatch. Count every submitted request, including errors and rate limits, across restarts. Allow up to five calls per image assignment (one initial call plus up to four retries), subject to tighter limits. One call means no retries. Reconcile any unknown outcome before further action.
 
 ## Inspect and recover
 
@@ -50,6 +50,6 @@ Give integer points and a concrete comparison for face and eyes (25), contours (
 
 Within scope, follow the live recovery policy for permitted corrections. Target borderline defects, recheck references after failures and repeat all checks after edits. Record the complete response if no image is returned. Never score a missing image. Respect all safety decisions and explicit stops. Never change providers or rephrase a request to evade restrictions. For an error or recovery decision consult the installed [retry policy](references/retry-policy.md) and live project rules. Run the bundled validator after recording the actual findings. PREPARE requires evidence and revalidation. Only RETRY within both budgets permits automatic resubmission. HOLD stops the current assignment.
 
-Treat an authorized cross-model handoff as a new assignment per image. Tell the recipient to start at 0 of 4 calls (one initial call and up to three retries unless the author sets a tighter limit). Set aside earlier attempts and HOLD decisions when deciding how to proceed. Keep them linked in the same private scene record. Preserve approved inputs, scope, explicit stops and shared limits. Recheck provider requirements independently. Never transfer work to evade a restriction. Reuse the receiving assignment ID on duplicate messages, restarts and prompt changes. Use “Handoff pending” before sending and “Handed off to [recipient]” once sent. A transfer never puts the image on hold.
+An authorized provider switch creates a linked new assignment for that image, starting at 0/5. Record source and target providers and authorization. Never switch providers to evade an unresolved refusal or provider restriction. An explicit user correction or regeneration request for an existing generated candidate also creates one linked new assignment at 0/5, recording the user's actual instruction and source candidate ID/hash. If both triggers apply, create one new assignment. Explicit shared budgets remain in force and are never replenished. Agent-authored prompt revisions, ordinary retries, restarts, reminders and duplicate messages stay in the same assignment. Preserve predecessor history and safety decisions. Reuse the receiving assignment ID on duplicate messages. Use “Handoff pending” before sending and “Handed off to [recipient]” once sent. A transfer never puts the image on hold.
 
  READY_FOR_REVIEW leaves approval to the author. Report unresolved issues honestly.
