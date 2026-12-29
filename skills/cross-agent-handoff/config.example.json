@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "note": "Names only; resolve privately, not concrete deployment settings.",
+  "common": {
+    "workspace": "HANDOFF_WORKSPACE_ID",
+    "coordinator": "HANDOFF_COORDINATOR_ID",
+    "state_store": "HANDOFF_PRIVATE_STATE_STORE",
+    "origin_binding": "HANDOFF_ORIGIN_BINDING"
+  },
+  "profiles": {
+    "pr-review": {
+      "channel": "HANDOFF_PR_CHANNEL_ID",
+      "recipient": "HANDOFF_PR_REVIEWER_ID",
+      "authority": "HANDOFF_PR_AUTHORITY_REF"
+    },
+    "illustration": {
+      "channel": "HANDOFF_ART_CHANNEL_ID",
+      "recipient": "HANDOFF_ART_AGENT_ID",
+      "authority": "HANDOFF_ART_AUTHORITY_REF",
+      "domain_skill": "HANDOFF_ART_SKILL_PIN"
+    }
+  }
+}

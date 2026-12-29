@@ -1,0 +1,7 @@
+# PR review profile
+
+Enroll only an explicitly authorized PR/branch. Store exact target, original head, allowed work, required checks, reviewer route and authorization privately. Reviewer independently retrieves the exact head, records findings/severity, tests and verdict. Use formal review if available; clearly label a comment fallback, never claim formal approval from a comment.
+
+CHANGES_REQUIRED may trigger an authorized correction on the enrolled branch, scoped tests, verified push/current head and fresh exact-head review. Under the private assignment lock, update its enrolled revision only after verifying the authorized push; preserve prior revision and receipt history. Max three correction rounds per assignment or tighter owner limit; reserve round before work, keep count across restarts, changes of head and duplicates. Pause on stale head, conflict, scope/architecture/policy expansion, permission failure or ambiguity. No unrelated work. No ping-pong on status-only acknowledgments.
+
+PASS must apply to the exact nonempty current head, with independently fetched applicable green CI for that same head and resolved blocking findings. Recheck immediately before delivery. Report PR, review, CI links, nonblocking findings, coverage gaps and OWNER_ACCEPTANCE_REQUIRED, not merge authorization. Genuine blockers/decisions use BLOCKED or OWNER_DECISION_REQUIRED with exact reason. Never merge, deploy or close gated issues.
