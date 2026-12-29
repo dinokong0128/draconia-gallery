@@ -1,11 +1,11 @@
 ---
-name: draconia-art-review
+name: draconia-illustration
 description: Create, edit, plan and critique illustrations, covers and comics for The Draconia Chronicles or Draconia Patch. Use for rendering a chosen scene, continuing a visual sequence, applying an approved style, or checking artwork.
 ---
 
 # Draconia Illustration
 
-ChatGPT edition 1.3.7. Use the project’s live production rules and approved 1.3.0 review policy. The four rendering presets remain at 1.0. Package revision `{{PACKAGE_COMMIT}}` of dinokong0128/draconia-gallery. Historical style baseline `{{PIN}}`.
+ChatGPT edition 1.3.8. Use the project’s live production rules and approved 1.3.0 review policy. The four rendering presets remain at 1.0. Package revision `{{PACKAGE_COMMIT}}` of dinokong0128/draconia-gallery. Historical style baseline `{{PIN}}`.
 
 Use this installed edition for routine work when its version and package revision match the Project Index. Read the bundled rules, selected preset and any needed recovery files locally. Consult GitHub for maintenance or to recover a missing, stale or unverifiable package. Never mix revisions.
 

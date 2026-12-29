@@ -30,7 +30,8 @@ class ChatGPTExport(unittest.TestCase):
         self.assertEqual(links | scripts | {"SKILL.md"}, set(self.files))
         for rel in scripts | {"references/preflight.md"}:
             self.assertEqual(self.files[rel], chat.source("skills/draconia-illustration/" + rel))
-        self.assertIn("name: draconia-art-review\n", entry)
+        self.assertIn("name: draconia-illustration\n", entry)
+        self.assertNotIn("name: draconia-art-review\n", entry)
         self.assertIn(chat.PIN, entry)
         self.assertIn("edition " + packages.VERSION, entry)
         self.assertIn("native image tool", entry)

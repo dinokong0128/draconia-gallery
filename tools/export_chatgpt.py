@@ -14,7 +14,7 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 # Historical style baseline only. Never use this as the package revision.
 PIN = "25eeb163694770207ae5279c0ea8fc727b63230e"
-ENTRY = "draconia-art-review"
+ENTRY = "draconia-illustration"
 # Fingerprint of the four approved style pages and the 1.3.0 receipt from the policy source.
 # Update both together only after reviewing a new policy source.
 REFERENCE_HASH = "34759761fecf8b4d895391816061573aa7a57c8ed38b95f42a2150a9baebb3a9"
