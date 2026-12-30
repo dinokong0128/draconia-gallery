@@ -298,5 +298,73 @@ class TestRecovery(unittest.TestCase):
         self.assertEqual(new["attempts"], [])
         self.assertEqual(new["source_candidate_sha256"], candidate["receipt"]["candidate_sha256"])
 
+
+    def test_two_returned_poster_edits_preserve_sources_and_budgets(self):
+        """An agent assignment and permission to submit are separate decisions.
+
+        Operator check before rendering: assign both existing edits once in
+        one thread, retaining each source and correction. An unverified agent
+        name cannot identify a renderer. Report submission status separately
+        from assignment delivery. Never infer a withdrawal from a handoff.
+        """
+        jobs = {}
+        for key, digit in (("a", "1"), ("b", "2")):
+            with self.subTest(poster=key):
+                origin, sender, receiver = key + "-source", key + "-edit", key + "-transfer"
+                candidate = image(1, 90)
+                candidate["receipt"].update(provider="original", candidate_id=key,
+                                            candidate_sha256=digit * 64)
+                jobs[origin] = dict(attempts=[candidate])
+                history = [dict(id="1", outcome="invalid_request", confirmed_no_output=True,
+                                specific_issue="attachment limit"), rejected(2), rejected(3)]
+                jobs[sender] = dict(provider="editor", attempts=history, remaining_shared=2)
+
+                # Reproduce the preliminary switch-only record in isolation.
+                bare = handoff_job(dict(jobs), sender, receiver, authorized=True,
+                                   source_provider="editor", target_provider="agent",
+                                   reason="Assign edit")
+                self.assertEqual(decide(bare)["action"], "HOLD")
+                self.assertIsNone(bare["source_candidate_id"])
+                self.assertIsNone(bare["user_correction"])
+
+                # With a known renderer, link the exact external candidate AND
+                # the failed edit history. A new budget is not provider clearance.
+                options = dict(authorized=True, correction="Match composition " + key,
+                               source_provider="editor", target_provider="renderer",
+                               reason="Authorized correction and transfer",
+                               candidate_assignment_id=origin, candidate_id=key)
+
+                def assign(**changes):
+                    return combined_correction_handoff_job(
+                        jobs, sender, receiver, **dict(options, **changes))
+
+                with self.assertRaises(ValueError):
+                    assign(candidate_id="wrong-image")
+                job = assign()
+                self.assertEqual(job["source_candidate_id"], key)
+                self.assertEqual(job["source_candidate_sha256"], digit * 64)
+                self.assertEqual(job["candidate_assignment_id"], origin)
+                self.assertEqual(job["user_correction"], options["correction"])
+                self.assertEqual(job["parent_assignment_id"], sender)
+                self.assertEqual((job["attempts"], job["max_calls"]), ([], 5))
+                self.assertEqual(job["remaining_shared"], 2)
+                self.assertIs(assign(), job)
+                self.assertFalse(job["safety_clearance"])
+                self.assertEqual(decide(job)["action"], "HOLD")
+                self.assertIn("before submission", decide(job)["reason"])
+                # Synthetic control only. Both refusals need independent evidence.
+                for event in history[1:]:
+                    event["provider_resolution"] = dict(
+                        verified=True, status="withdrawn_by_provider",
+                        attempt_id=event["id"], evidence="synthetic receipt " + event["id"])
+                    self.assertIs(assign(), job)
+                    self.assertEqual(job["safety_clearance"], event is history[-1])
+                self.assertEqual(len(jobs[sender]["attempts"]), 3)
+                job["attempts"].append(dict(id="4", outcome="transient", confirmed_no_output=True))
+                self.assertIs(assign(), job)
+                self.assertEqual(len(job["attempts"]), 1)
+        self.assertEqual(len(jobs), 6)
+        self.assertIsNot(jobs["a-transfer"]["attempts"], jobs["b-transfer"]["attempts"])
+
 if __name__ == "__main__":
     unittest.main()
