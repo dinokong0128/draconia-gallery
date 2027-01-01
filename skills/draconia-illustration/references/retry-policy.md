@@ -2,7 +2,7 @@
 
 Apply this policy within authorized scope. The agent operating the renderer runs the loop. The local helper checks the declared history and decisions. It has no provider credentials, network calls or image scoring model.
 
-The author approved one unchanged retry after an unspecified rejection on 22 December 2026. This applies to all four presets.
+The author approved one unchanged retry after an unspecified rejection on 22 December 2026. This applies to all approved presets.
 
 ## Run one loop per illustration
 

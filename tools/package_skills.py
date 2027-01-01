@@ -9,11 +9,11 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.3.9"
+VERSION = "1.4.0"
 POLICY = "1.3.0"
 PARENT = "draconia-illustration"
 STYLES = ("cinematic-anime", "romantic-painterly-anime", "classical-fantasy",
-          "romantic-fantasy-realism")
+          "romantic-fantasy-realism", "watercolor-ink-anime")
 MODULES = tuple("draconia-" + s for s in STYLES)
 SHARED = ("references/hand-review.md", "references/prompt-rules.md", "references/preflight.md", "references/review.md",
           "references/retry-policy.md", "references/style-compliance-checklist.md",

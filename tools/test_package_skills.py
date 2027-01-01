@@ -38,7 +38,7 @@ class TestPackage(unittest.TestCase):
             for content in (direct, style):
                 self.assertEqual(content.count("**Master rendering instruction:**"), 1)
                 self.assertIn(block, content)
-                self.assertEqual(content.count("_v01.png"), 4)
+                self.assertEqual(content.count("_v01.png") + content.count("_v01.webp"), 4)
             parent = self.packages[pkg.PARENT]
             gates = sum(len(parent[f"references/{s}.md"]) for s in ("preflight", "prompt-rules", "review", "hand-review"))
             self.assertLess(max(len(direct), len(parent["SKILL.md"]) + len(style))

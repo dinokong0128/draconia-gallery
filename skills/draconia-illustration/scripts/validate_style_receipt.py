@@ -7,7 +7,7 @@ from pathlib import Path
 
 MAXIMA = {"face": 25, "contours": 20, "shading": 20, "hair": 15,
           "proportions": 10, "materials": 10}
-PRESETS = {"cinematic-anime@1.0", "romantic-painterly-anime@1.0",
+PRESETS = {"watercolor-ink-anime@1.0", "cinematic-anime@1.0", "romantic-painterly-anime@1.0",
            "classical-fantasy@1.0", "romantic-fantasy-realism@1.0"}
 
 def nonempty(value):

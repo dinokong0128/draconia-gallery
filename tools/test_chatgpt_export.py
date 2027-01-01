@@ -43,7 +43,7 @@ class ChatGPTExport(unittest.TestCase):
             style = self.files["references/" + slug + ".md"]
             direct = portable[name]["SKILL.md"]
             self.assertEqual(re.findall("^> .+$", style, re.M), re.findall("^> .+$", direct, re.M))
-            self.assertEqual(style.count("_v01.png"), 4)
+            self.assertEqual(style.count("_v01.png") + style.count("_v01.webp"), 4)
             self.assertEqual(re.findall(r"Style_\w+\.png", style), re.findall(r"Style_\w+\.png", direct))
         receipt = "references/style-review-receipt.json"
         self.assertEqual(self.files[receipt], portable[packages.PARENT][receipt])
@@ -79,3 +79,15 @@ class ChatGPTExport(unittest.TestCase):
                     self.assertNotRegex(content, r"0 of 4 calls|three retries|four submissions|1–4|A second refusal stops")
                 if path.endswith("check_preflight.py"):
                     self.assertIn("name: " + chat.ENTRY, content)
+
+class WatercolorRelease(unittest.TestCase):
+    def test_watercolor_scope(self):
+        files = chat.build()
+        page = files["references/watercolor-ink-anime.md"]
+        self.assertIn("Default to Cinematic Anime", files["SKILL.md"])
+        self.assertIn("watercolor-ink-anime@1.0", files["scripts/validate_style_receipt.py"])
+        self.assertIn("Ignore the forked scar", page)
+        self.assertIn("Optional portrait (01)", page)
+        self.assertIn("Faces (02)", page)
+        self.assertIn("Settings (03)", page)
+        self.assertIn("Anchor_v01.webp", page)

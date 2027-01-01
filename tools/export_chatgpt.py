@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Historical style baseline only. Never use this as the package revision.
 PIN = "25eeb163694770207ae5279c0ea8fc727b63230e"
 ENTRY = "draconia-illustration"
-# Fingerprint of the four approved style pages and the 1.3.0 receipt from the policy source.
+# Fingerprint of the five approved style pages and the 1.3.0 receipt from the policy source.
 # Update both together only after reviewing a new policy source.
-REFERENCE_HASH = "34759761fecf8b4d895391816061573aa7a57c8ed38b95f42a2150a9baebb3a9"
+REFERENCE_HASH = "240a7f1f8b10349091d6055c9b96013c4b9947ad2a8009ed24b92e8426bb9616"
 
 
 def source(path):
@@ -39,7 +39,7 @@ def build(read=source, commit=None):
     guide = read("STYLE_GUIDELINES.md")
     items = re.findall(r"^### (.*?) — `([a-z-]+)@1.0`\n\n(.*?)\n\n"
                        r"\*\*Master rendering instruction:\*\*\n\n(> .+)$", guide, re.M)
-    if len(items) != 4 or len({s for _, s, _, _ in items}) != 4:
+    if len(items) != 5 or len({s for _, s, _, _ in items}) != 5:
         raise ValueError("Check approved style catalogue")
     files, routes = {}, []
     for title, slug, anchor, master in items:
@@ -48,7 +48,7 @@ def build(read=source, commit=None):
             raise ValueError(slug)
         _, details = page.split("## Anchor and benchmark selection")
         details = details.split("Apply the shared [style consistency protocol]", 1)[0]
-        if details.count("_v01.png") != 4:
+        if details.count("_v01.png") + details.count("_v01.webp") != 4:
             raise ValueError("Check benchmark set " + slug)
         ref = f"references/{slug}.md"
         files[ref] = (f"# {title} · {slug}@1.0\n\n{anchor}\n\n"

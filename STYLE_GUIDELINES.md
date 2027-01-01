@@ -2,10 +2,10 @@
 
 Public, portable rendering guide for the Draconia Patch illustration series.
 
-**Catalogue:** four approved v1.0 presets (14 December 2026).  
-**Guide snapshot:** 26 December 2026.
+**Catalogue:** five approved v1.0 presets (1 January 2027).  
+**Guide snapshot:** 1 January 2027.
 
-**Workflow policy:** 1.3.0 — approved 26 December 2026. The frozen 1.0.0 baseline is commit `38ad34e861743be70ffdb5eb4469a018a5191cf6`. All four preset definitions remain at v1.0.
+**Workflow policy:** 1.3.0 — approved 26 December 2026. The frozen 1.0.0 baseline is commit `38ad34e861743be70ffdb5eb4469a018a5191cf6`. All five preset definitions remain at v1.0.
 
 This file contains rendering instructions and style-consistency rules. It is not an asset registry, manuscript, approval record, or release authorization. The project's current approved visual references and scoped creative decisions remain authoritative for character identity, costumes, settings, and story continuity.
 
@@ -50,6 +50,14 @@ This file contains rendering instructions and style-consistency rules. It is not
 **Master rendering instruction:**
 
 > idealized near-photoreal cinematic fantasy illustration, natural facial anatomy and expressive eyes, virtually invisible drawn contours, nuanced realistic light on skin and hair, physically convincing velvet, lace and metals, optical depth and cinematic lens aesthetics. Preserve identity and episode-specific proportions; no face redesign, adultification, plastic CGI, beauty-filter smoothing or anime cel shadows. Photographic sophistication without requiring a literal photograph. Lighting, wardrobe and composition follow the scene.
+
+### Watercolor Ink Anime — `watercolor-ink-anime@1.0`
+
+**Explicit selection required.** Use the watercolor anchor for technique, 02 for faces and 03 for environments. Reserve 01 for explicitly requested realistic portraits.
+
+**Master rendering instruction:**
+
+> Refined, abstract watercolor-and-ink anime illustration. Delicate facial contours, finely drawn hair strands, expressive almond-shaped eyes and softly modeled facial features contrast with loose, mottled watercolor washes, translucent pigment blooms, wet-on-wet bleeding edges, granulation and expressive ink splatters. Use visible natural paper grain, selective detail and organic variation in pigment density. Favor a restrained dark academia palette with charcoal, muted emerald, warm parchment and dusty rose. Preserve the approved character identity, apparent age, anatomy, costume and scene composition. The result should resemble an expressive hand-painted illustration on artist's paper rather than a digitally filtered anime image.
 
 ## Reference hierarchy and application
 
@@ -109,7 +117,7 @@ The style check is part of ordinary internal artwork review; it does not create 
 
 ## Style consistency safeguards (workflow 1.3.0)
 
-Apply these safeguards across all four presets. The live project rules govern scope, approvals and any tighter attempt limits. Record the exact repository commit and use receipt version `1.3.0`.
+Apply these safeguards across all five presets. The live project rules govern scope, approvals and any tighter attempt limits. Record the exact repository commit and use receipt version `1.3.0`.
 
 1. Reserve a dedicated standalone primary rendering anchor attachment; if no dedicated anchor is defined, use the approved primary benchmark. Prefer it first and never tile it into an identity or environment board. Keep required style, identity, costume, and setting inputs; pack non-anchor inputs only with verified mapping and delivery. No implied numeric weights.
 2. Use the nearest authorized **same-preset** benchmark. Avoid optional cross-preset illustration references for independent generation: describe their required staging in words instead. If a source image is mandatory (including direct conversion/correction), explicitly assign its staging-only role, preserve it, and check for medium leakage; do not omit required references.

@@ -19,8 +19,8 @@ def measure(data, baseline):
                   prefix + "references/retry-policy.md",
                   prefix + "references/style-compliance-checklist.md")
         template = "references/style-review-receipt.json"
-        old = sum(len(baseline(k)) for k in common)
-        base = old + len(baseline(prefix + template))
+        old = sum(len(baseline(k)) for k in common) if slug != "watercolor-ink-anime" else None
+        base = old + len(baseline(prefix + template)) if old is not None else None
         gates = sum(len(parent[k]) for k in
                     ("references/preflight.md", "references/prompt-rules.md", "references/review.md", "references/hand-review.md", template))
         _, block = section(data["STYLE_GUIDELINES.md"], slug)
@@ -28,6 +28,9 @@ def measure(data, baseline):
         router = len(parent["SKILL.md"]) + len(parent[f"references/{slug}.md"]) + gates
         direct = len(packages[name]["SKILL.md"]) + gates
         chat_size = sum(len(chat[k]) for k in ("SKILL.md", f"references/{slug}.md", "references/prompt-rules.md", "references/hand-review.md", template))
+        if base is None:
+            print(slug, "new new", remote, router, direct, chat_size, "n/a n/a")
+            continue
         print(slug, old, base, remote, router, direct, chat_size,
               f"{100*(1-router/base):.1f}%", f"{100*(1-chat_size/base):.1f}%")
 
